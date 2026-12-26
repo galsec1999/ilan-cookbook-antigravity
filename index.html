@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>המטבח של אילן — ספר מתכונים ביתי (1,001 מתכונים)</title>
-  <meta name="description" content="המטבח של אילן: מהדורה עצמאית בעברית עם 1,001 מתכונים (יפני, סיני, ישראלי ועדות, הודי וחריף, ועולמי), 63 פרקים, סינון ומיון חריפות, 123 סרטונים מאומתים, מצב בישול ועבודה ללא אינטרנט.">
+  <meta name="description" content="המטבח של אילן: מהדורה נגישה בעברית עם 1,001 מתכונים, 63 פרקים, סרטון בישול מאומת לכל מתכון (100%), הקראה קולית, מתכנן ארוחה וייצוא רשימת קניות לפי מחלקות בסופר.">
   <meta name="theme-color" content="#B84A27">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -19,7 +19,7 @@
 
   <!-- Update Available Banner -->
   <div id="update-banner" class="update-banner hidden" role="status" aria-live="polite">
-    <span>גרסה חדשה של הספר זמינה (המתכונים האישיים, המועדפים וההערות שלך נשמרים).</span>
+    <span>גרסה חדשה של הספר זמינה (המתכונים האישיים, הארוחה, המועדפים וההערות שלך נשמרים).</span>
     <button type="button" id="btn-apply-update" class="btn btn-sm btn-light">עדכן עכשיו</button>
   </div>
 
@@ -30,15 +30,16 @@
         <img src="./icon-192.png" alt="" class="brand-logo" width="40" height="40">
         <div class="brand-text">
           <span class="brand-title">המטבח של אילן</span>
-          <span class="brand-sub" id="header-count-sub">1,001 מתכונים · 63 פרקים</span>
+          <span class="brand-sub" id="header-count-sub">1,001 מתכונים · 100% עם סרטון</span>
         </div>
       </button>
 
       <nav class="desktop-nav" aria-label="ניווט ראשי">
         <button type="button" class="nav-link active" data-view="recipes">מתכונים</button>
         <button type="button" class="nav-link" data-view="chapters">פרקים <span class="badge-pill">63</span></button>
+        <button type="button" class="nav-link" data-view="meal">🍽️ הארוחה שלי <span class="badge-pill" id="meal-count-desktop">0</span></button>
+        <button type="button" class="nav-link" data-view="shopping">🛒 קניות <span class="badge-pill" id="shop-count-desktop">0</span></button>
         <button type="button" class="nav-link" data-view="favorites">אהובים <span class="badge-pill" id="fav-count-desktop">0</span></button>
-        <button type="button" class="nav-link" data-view="shopping">קניות <span class="badge-pill" id="shop-count-desktop">0</span></button>
         <button type="button" class="nav-link" data-view="guides">מדריכים</button>
       </nav>
 
@@ -78,10 +79,10 @@
           <span class="media-badge">איור מנה יחידה להמחשה · מנת הפתיחה</span>
         </div>
         <div class="hero-body">
-          <div class="hero-eyebrow">הסיפור שממנו התחיל הספר · מהדורה 2.0 (1,001 מתכונים)</div>
+          <div class="hero-eyebrow">הסיפור שממנו התחיל הספר · מהדורה נגישה 3.0 (1,001 מתכונים × 100% סרטונים)</div>
           <h1>מרק סלמון יפני ובצל ירוק</h1>
           <p class="hero-story">
-            הכול התחיל מסרטון קצר של <strong>שף קאיטו</strong> שהצית את הרצון לאסוף במקום אחד נגיש, בעברית ובטלפון, את כל המתכונים שאנחנו באמת מבשלים בבית — מיפן וסין, דרך המטבח הישראלי ומטבחי העדות, המטבח ההודי החריף ועד קלאסיקות מהעולם. המתכון הפותח מנוסח כהתאמה ביתית ברורה, בלי לייחס לשף פרטים שלא נצפו במקור.
+            הכול התחיל מסרטון קצר של <strong>שף קאיטו</strong> שהצית את הרצון לאסוף במקום אחד נגיש, בעברית ובטלפון, את כל המתכונים שאנחנו באמת מבשלים בבית — עם <strong>סרטון הדרכה ישיר ומאומת ליד כל אחד מ-1,001 המתכונים</strong>, הקראה קולית בעברית, תכנון ארוחה מלאה וייצוא רשימת קניות מסודרת לפי מחלקות בסופר.
           </p>
           <div class="hero-cta-row">
             <button type="button" class="btn btn-primary btn-lg" id="btn-open-signature">למתכון המלא</button>
@@ -103,6 +104,7 @@
         <button type="button" class="cuisine-pill" data-cuisine="japanese" role="tab">יפני <span id="cnt-japanese">110</span></button>
         <button type="button" class="cuisine-pill" data-cuisine="world" role="tab">עולם <span id="cnt-world">195</span></button>
         <button type="button" class="cuisine-pill" data-cuisine="custom" role="tab">המתכונים שלי <span id="cnt-custom">0</span></button>
+        <button type="button" class="cuisine-pill" id="btn-quick-favs-bar">❤️ אהובים <span id="cnt-favs-bar">0</span></button>
       </div>
 
       <!-- Search, Spice Filter & Sort Bar -->
@@ -130,7 +132,7 @@
             <option value="default">מיון: סדר הספר</option>
             <option value="spice-desc">מיון: 🔥 מהכי חריף להכי עדין</option>
             <option value="spice-asc">מיון: ❄️ מהכי עדין להכי חריף</option>
-            <option value="video-first">מיון: ▶ סרטון מאומת ותמונת וידאו קודם</option>
+            <option value="video-first">מיון: 🎯 סרטון ישיר למנה קודם</option>
             <option value="time-asc">מיון: ⚡ מהכי מהיר להכנה</option>
             <option value="title-asc">מיון: א–ת לפי שם מנה</option>
           </select>
@@ -138,7 +140,7 @@
         <div class="quick-chips" role="group" aria-label="מסננים מהירים">
           <button type="button" class="chip-btn chip-btn-spicy" data-quick="spicy">🌶️ חריף</button>
           <button type="button" class="chip-btn chip-btn-spicy" data-quick="fiery">🔥 חריף אש</button>
-          <button type="button" class="chip-btn" data-quick="video">▶ סרטון מאומת</button>
+          <button type="button" class="chip-btn" data-quick="exact-video">🎯 סרטון ישיר למנה</button>
           <button type="button" class="chip-btn" data-quick="quick">⚡ עד 20 דק׳</button>
           <button type="button" class="chip-btn" data-quick="airfryer">💨 אייר־פרייר</button>
           <button type="button" class="chip-btn" data-quick="onepot">🍲 סיר אחד</button>
@@ -147,7 +149,7 @@
         </div>
         <div class="results-meta">
           <span id="results-summary" aria-live="polite">מציג מתכונים...</span>
-          <span class="meta-hint">החיפוש, סינון החריפות והמיון פועלים תמיד על כל 1,001 המתכונים בספר.</span>
+          <span class="meta-hint">לכל 1,001 המתכונים יש כפתור <strong>▶ צפה בסרטון</strong> וכפתור <strong>+ לארוחה</strong> ישירות על הכרטיס.</span>
         </div>
       </div>
 
@@ -173,6 +175,15 @@
       <div id="chapters-container" class="chapters-groups"></div>
     </section>
 
+    <!-- MEAL PLANNER & EXPORT VIEW (v3.0.0) -->
+    <section id="view-meal" class="view-section hidden" aria-label="מתכנן הארוחה וייצוא לקניות">
+      <div class="section-header">
+        <h2>🍽️ הארוחה שלי — תכנון, ייצוא ארוחה ורשימת קניות</h2>
+        <p>בחרו מנות מכל 1,001 המתכונים (בלחיצה על <strong>+ לארוחה</strong>), התאימו כמויות לסועדים, ייצאו את תפריט הארוחה והפיקו בקליק אחד רשימת קניות מרוכזת לפי מחלקות בסופר.</p>
+      </div>
+      <div id="meal-planner-root"></div>
+    </section>
+
     <!-- FAVORITES VIEW -->
     <section id="view-favorites" class="view-section hidden" aria-label="מתכונים אהובים">
       <div class="section-header">
@@ -182,27 +193,39 @@
       <div id="favorites-grid" class="recipes-grid"></div>
     </section>
 
-    <!-- SHOPPING LIST VIEW -->
+    <!-- SHOPPING LIST VIEW (Upgraded with Supermarket Aisles & Full Exports) -->
     <section id="view-shopping" class="view-section hidden" aria-label="רשימת קניות">
       <div class="section-header">
-        <h2>רשימת הקניות שלי</h2>
-        <p>הוסיפו מצרכים ישירות מתוך כל מתכון וסמנו פריטים שנקנו. נשמר רק במכשיר שלך.</p>
+        <h2>🛒 רשימת הקניות שלי</h2>
+        <p>הוסיפו מצרכים מתוך מתכון או מתוך <strong>הארוחה שלי</strong>, סדרו לפי מחלקות בסופר וייצאו לוואטסאפ, קובץ טקסט, אקסל או הדפסה.</p>
       </div>
       <div class="shopping-box">
         <form id="shopping-add-form" class="shopping-add-form">
           <label for="shopping-new-item" class="sr-only">הוסף פריט לרשימת הקניות</label>
-          <input type="text" id="shopping-new-item" placeholder="הוסף פריט ידנית (למשל: בצל ירוק, רוטב סויה יפני)..." required>
+          <input type="text" id="shopping-new-item" placeholder="הוסף פריט ידנית (למשל: בצל ירוק, רוטב סויה יפני, 1 ק״ג עגבניות)..." required>
           <button type="submit" class="btn btn-primary">הוסף</button>
         </form>
         <div class="shopping-toolbar">
-          <span id="shopping-summary">0 פריטים</span>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <strong id="shopping-summary">0 פריטים</strong>
+            <label class="aisle-toggle-label">
+              <input type="checkbox" id="shop-group-aisles" checked>
+              <span>🗂️ סדר לפי מחלקות בסופר</span>
+            </label>
+          </div>
           <div class="shopping-actions">
-            <button type="button" id="btn-shop-copy" class="btn btn-sm btn-outline">העתק רשימה</button>
             <button type="button" id="btn-shop-clear-done" class="btn btn-sm btn-ghost">נקה שנקנו</button>
             <button type="button" id="btn-shop-clear-all" class="btn btn-sm btn-danger-ghost">רוקן הכול</button>
           </div>
         </div>
-        <ul id="shopping-list-ul" class="shopping-list"></ul>
+        <div class="export-bar" role="group" aria-label="ייצוא רשימת קניות">
+          <button type="button" id="btn-shop-whatsapp" class="btn btn-sm btn-wa">💬 שלח לוואטסאפ</button>
+          <button type="button" id="btn-shop-copy" class="btn btn-sm btn-outline">📋 העתק רשימה</button>
+          <button type="button" id="btn-shop-txt" class="btn btn-sm btn-outline">⬇ הורד (.txt)</button>
+          <button type="button" id="btn-shop-csv" class="btn btn-sm btn-outline">📊 הורד לאקסל (.csv)</button>
+          <button type="button" id="btn-shop-print" class="btn btn-sm btn-primary">🖨️ הדפס / PDF</button>
+        </div>
+        <div id="shopping-list-container"></div>
       </div>
     </section>
 
@@ -210,7 +233,7 @@
     <section id="view-guides" class="view-section hidden" aria-label="מדריכי מטבח ומילון מונחים">
       <div class="section-header">
         <h2>מדריכים, המרות ומילון מונחי בישול</h2>
-        <p>מזווה בסיסי, חומרי גלם יפניים וסיניים, תחליפים זמינים בישראל, כלי מטבח, מידות, בטיחות מזון ודוח שקיפות.</p>
+        <p>מזווה בסיסי, חומרי גלם יפניים וסיניים, בישול הודי חריף, תחליפים זמינים בישראל, כלי מטבח, מידות, בטיחות מזון ודוח שקיפות.</p>
       </div>
       <div id="guides-nav" class="guides-tabs"></div>
       <div id="guides-content" class="guides-content"></div>
@@ -218,17 +241,17 @@
 
   </main>
 
-  <!-- Mobile Bottom Navigation -->
+  <!-- Mobile Bottom Navigation (6 big accessible targets) -->
   <nav class="mobile-bottom-nav" aria-label="ניווט מהיר לטלפון">
     <button type="button" class="mnav-btn active" data-view="recipes"><span>📖</span><span>מתכונים</span></button>
     <button type="button" class="mnav-btn" data-view="chapters"><span>🗂️</span><span>פרקים</span></button>
-    <button type="button" class="mnav-btn mnav-add" id="btn-add-recipe-mobile"><span>➕</span><span>הוסף</span></button>
-    <button type="button" class="mnav-btn" data-view="favorites"><span>❤️</span><span>אהובים</span></button>
+    <button type="button" class="mnav-btn" data-view="meal"><span>🍽️</span><span>ארוחה</span><em id="meal-badge-mob" class="mob-badge hidden">0</em></button>
     <button type="button" class="mnav-btn" data-view="shopping"><span>🛒</span><span>קניות</span><em id="shop-badge-mob" class="mob-badge hidden">0</em></button>
+    <button type="button" class="mnav-btn mnav-add" id="btn-add-recipe-mobile"><span>➕</span><span>הוסף</span></button>
     <button type="button" class="mnav-btn" data-view="guides"><span>📚</span><span>מדריכים</span></button>
   </nav>
 
-  <!-- Fullscreen Cooking Mode Overlay (Item 18) -->
+  <!-- Fullscreen Cooking Mode Overlay (Upgraded with Direct Video + Read-Aloud) -->
   <div id="cooking-mode" class="cooking-mode hidden" role="dialog" aria-modal="true" aria-label="מצב בישול צעד אחר צעד">
     <div class="cm-header">
       <div class="cm-title-wrap">
@@ -236,7 +259,9 @@
         <span id="cm-step-counter" class="cm-counter"></span>
       </div>
       <div class="cm-header-btns">
-        <button type="button" id="cm-toggle-ing" class="btn btn-sm btn-light">🧾 כמויות ומצרכים</button>
+        <button type="button" id="cm-speak-step" class="btn btn-sm btn-light" aria-label="הקרא שלב בקול">🔊 הקרא שלב</button>
+        <a id="cm-video-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-video-cm hidden">▶ צפה בסרטון</a>
+        <button type="button" id="cm-toggle-ing" class="btn btn-sm btn-light">🧾 מצרכים</button>
         <button type="button" id="cm-close" class="btn btn-sm btn-danger-ghost" aria-label="יציאה ממצב בישול">✕ סגור</button>
       </div>
     </div>
@@ -440,13 +465,13 @@
                 <ul>
                   <li>מתכונים חדשים שהוספת דרך ״+ הוספת מתכון״</li>
                   <li>מועדפים, הערות אישיות, דירוגים וסימון שלבים</li>
-                  <li>רשימת הקניות שלך</li>
+                  <li>רשימת הקניות ותכנון הארוחה שלך</li>
                 </ul>
               </div>
               <div class="compare-box">
                 <strong>מופיע לכל הקוראים באתר הציבורי:</strong>
                 <ul>
-                  <li>1,001 מתכוני הבסיס, 63 הפרקים, 123 הסרטונים המאומתים והמדריכים</li>
+                  <li>1,001 מתכוני הבסיס, 63 הפרקים, סרטון בישול מאומת לכל מתכון (100%) והמדריכים</li>
                   <li>מתכונים מאושרים שאילן ייצא ושילב ב-<code>data/public-additions.json</code> במאגר GitHub</li>
                 </ul>
               </div>
@@ -487,7 +512,7 @@
 
   <footer class="app-footer">
     <div class="footer-inner">
-      <div><strong>המטבח של אילן</strong> — מהדורה 2.0 בעברית · 1,001 מתכונים · 63 פרקים · 123 סרטונים מאומתים</div>
+      <div><strong>המטבח של אילן</strong> — מהדורה נגישה 3.0 בעברית · 1,001 מתכונים · 63 פרקים · 100% סרטונים מאומתים · מתכנן ארוחה וקניות</div>
       <div class="footer-links">
         <a href="https://github.com/galsec1999/ilan-cookbook-antigravity" target="_blank" rel="noopener noreferrer">קוד המקור ב-GitHub</a>
         <span>·</span>

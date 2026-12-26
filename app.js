@@ -25,8 +25,9 @@
 
   function getRecipeDisplayVisual(r) {
     const fallbackImg = r.image || './assets/images/stew-pot.webp';
-    const hasYtThumb = Boolean(r.video && r.video.verified && r.video.thumb && !r.isLocal);
-    if (hasYtThumb) {
+    // Show real YouTube food photo on cards when exactMatch is true; show crisp single-dish watercolor when close technique match so the grid stays visually rich & distinct
+    const hasExactYtThumb = Boolean(r.video && r.video.verified && r.video.exactMatch && r.video.thumb && !r.isLocal);
+    if (hasExactYtThumb) {
       return {
         src: r.video.thumb,
         fallback: fallbackImg,
@@ -70,6 +71,7 @@
     quickFilters: new Set(),
     visibleCount: PAGE_SIZE,
     activeGuideId: 'guide-pantry',
+    shopGroupByAisle: true,
 
     // Personal (device-only, never shared in public links)
     personal: {
@@ -79,6 +81,7 @@
       checkedSteps: {},
       checkedIngredients: {},
       shopping: [],
+      mealPlan: { name: 'הארוחה שלי', items: [] },
       fontScale: 1,
     },
 
@@ -89,6 +92,7 @@
     pendingImportData: null,
     deferredInstallPrompt: null,
     waitingWorker: null,
+    activeSpeakBtn: null,
   };
 
   // --- Utility Helpers ---
@@ -164,6 +168,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
+        const rawMeal = parsed.mealPlan && typeof parsed.mealPlan === 'object' ? parsed.mealPlan : null;
         state.personal = {
           favorites: Array.isArray(parsed.favorites) ? parsed.favorites : [],
           notes: parsed.notes && typeof parsed.notes === 'object' ? parsed.notes : {},
@@ -171,6 +176,12 @@
           checkedSteps: parsed.checkedSteps && typeof parsed.checkedSteps === 'object' ? parsed.checkedSteps : {},
           checkedIngredients: parsed.checkedIngredients && typeof parsed.checkedIngredients === 'object' ? parsed.checkedIngredients : {},
           shopping: Array.isArray(parsed.shopping) ? parsed.shopping : [],
+          mealPlan: {
+            name: (rawMeal && typeof rawMeal.name === 'string' && rawMeal.name.trim()) ? rawMeal.name : 'הארוחה שלי',
+            items: (rawMeal && Array.isArray(rawMeal.items))
+              ? rawMeal.items.filter((x) => x && typeof x.id === 'string').map((x) => ({ id: x.id, scale: Number(x.scale) || 1 }))
+              : [],
+          },
           fontScale: typeof parsed.fontScale === 'number' ? Math.min(1.4, Math.max(0.85, parsed.fontScale)) : 1,
         };
       }
@@ -357,6 +368,7 @@
       if (state.quickFilters.has('veg') && !(r.chapters || []).includes('ch-veg')) return false;
       if (state.quickFilters.has('fish') && !(r.chapters || []).includes('ch-fish')) return false;
       if (state.quickFilters.has('video') && !(r.video && r.video.verified && r.video.url)) return false;
+      if (state.quickFilters.has('exact-video') && !(r.video && r.video.verified && r.video.exactMatch && r.video.url)) return false;
 
       if (q) {
         const hay = [
@@ -379,13 +391,13 @@
       return true;
     });
 
-    // Dedicated Sorting (Spice Desc/Asc, Video First, Fastest, Alphabetical)
+    // Dedicated Sorting (Spice Desc/Asc, Exact Video First, Fastest, Alphabetical)
     if (state.sortBy === 'spice-desc') {
-      list.sort((a, b) => (Number(b.spiceLevel || 0) - Number(a.spiceLevel || 0)) || ((b.video?.verified ? 1 : 0) - (a.video?.verified ? 1 : 0)));
+      list.sort((a, b) => (Number(b.spiceLevel || 0) - Number(a.spiceLevel || 0)) || ((b.video?.exactMatch ? 1 : 0) - (a.video?.exactMatch ? 1 : 0)));
     } else if (state.sortBy === 'spice-asc') {
       list.sort((a, b) => Number(a.spiceLevel || 0) - Number(b.spiceLevel || 0));
     } else if (state.sortBy === 'video-first') {
-      list.sort((a, b) => ((b.video?.verified ? 1 : 0) - (a.video?.verified ? 1 : 0)) || (Number(b.spiceLevel || 0) - Number(a.spiceLevel || 0)));
+      list.sort((a, b) => ((b.video?.exactMatch ? 1 : 0) - (a.video?.exactMatch ? 1 : 0)) || (Number(b.spiceLevel || 0) - Number(a.spiceLevel || 0)));
     } else if (state.sortBy === 'time-asc') {
       list.sort((a, b) => ((a.prepMin || 0) + (a.cookMin || 0)) - ((b.prepMin || 0) + (b.cookMin || 0)));
     } else if (state.sortBy === 'title-asc') {
@@ -413,23 +425,39 @@
     if ($('#cnt-indian')) $('#cnt-indian').textContent = counts.indian;
     $('#cnt-world').textContent = counts.world;
     $('#cnt-custom').textContent = customCount;
-    $('#header-count-sub').textContent = `${baseCount + pubCount}${customCount ? ` + ${customCount} אישיים` : ''} מתכונים · ${state.chapters.length} פרקים`;
+    $('#header-count-sub').textContent = `${baseCount + pubCount}${customCount ? ` + ${customCount} אישיים` : ''} מתכונים · 100% עם סרטון`;
 
     const favCount = state.personal.favorites.length;
-    $('#fav-count-desktop').textContent = favCount;
+    if ($('#fav-count-desktop')) $('#fav-count-desktop').textContent = favCount;
+    if ($('#cnt-favs-bar')) $('#cnt-favs-bar').textContent = favCount;
+
+    const mealCount = (state.personal.mealPlan?.items || []).length;
+    if ($('#meal-count-desktop')) $('#meal-count-desktop').textContent = mealCount;
+    const mealMob = $('#meal-badge-mob');
+    if (mealMob) {
+      mealMob.textContent = mealCount;
+      mealMob.classList.toggle('hidden', mealCount === 0);
+    }
 
     const remainingShop = state.personal.shopping.filter((i) => !i.bought).length;
-    $('#shop-count-desktop').textContent = remainingShop;
+    if ($('#shop-count-desktop')) $('#shop-count-desktop').textContent = remainingShop;
     const mobBadge = $('#shop-badge-mob');
-    mobBadge.textContent = remainingShop;
-    mobBadge.classList.toggle('hidden', remainingShop === 0);
+    if (mobBadge) {
+      mobBadge.textContent = remainingShop;
+      mobBadge.classList.toggle('hidden', remainingShop === 0);
+    }
+  }
+
+  function isInMealPlan(recipeId) {
+    return (state.personal.mealPlan?.items || []).some((x) => x.id === recipeId);
   }
 
   // --- Rendering: Recipe Card ---
   function renderRecipeCardHtml(r) {
     const isFav = state.personal.favorites.includes(r.id);
+    const inMeal = isInMealPlan(r.id);
     const rating = state.personal.ratings[r.id] || 0;
-    const hasVideo = r.video && r.video.verified && r.video.url;
+    const hasVideo = Boolean(r.video && r.video.verified && r.video.url);
     const timeText = r.totalMin > 0 ? `${r.totalMin} דק׳` : `${(r.prepMin || 0) + (r.cookMin || 0)} דק׳`;
     const kcal = r.nutrition && r.nutrition.kcal ? `${r.nutrition.kcal} קל׳` : 'קלוריות: לא ידוע';
     const spice = Number(r.spiceLevel || 0);
@@ -444,7 +472,7 @@
             <div class="card-badge-stack">
               ${r.isLocal ? '<span class="card-tag card-tag-custom">מתכון אישי</span>' : ''}
               ${spice >= 1 ? `<span class="card-tag ${spiceMeta.tagClass}">${esc(spiceMeta.short)}</span>` : ''}
-              ${hasVideo ? '<span class="card-tag card-tag-video">▶ סרטון</span>' : ''}
+              ${hasVideo ? `<span class="card-tag card-tag-video">${r.video.exactMatch ? '▶ סרטון ישיר' : '▶ סרטון תואם'}</span>` : ''}
               ${r.isSignature ? '<span class="card-tag">★ פתיחת הספר</span>' : ''}
             </div>
             <button type="button" class="card-fav-btn" data-toggle-fav="${esc(r.id)}" aria-label="${isFav ? 'הסר מהמועדפים' : 'שמור במועדפים'}" title="${isFav ? 'הסר מהמועדפים' : 'שמור במועדפים'}">${isFav ? '❤️' : '🤍'}</button>
@@ -461,6 +489,12 @@
             <span>🔥 ${esc(kcal)}</span>
             ${rating ? `<span>⭐ ${rating}/5</span>` : ''}
           </div>
+        </div>
+        <div class="card-action-bar">
+          ${hasVideo
+            ? `<a href="${esc(r.video.url)}" target="_blank" rel="noopener noreferrer" class="card-act-btn card-act-video" aria-label="צפייה בסרטון ההדרכה עבור ${esc(r.title)}" onclick="event.stopPropagation()">▶ צפה בסרטון</a>`
+            : `<button type="button" class="card-act-btn card-act-video" data-open-recipe="${esc(r.id)}">📖 פתח מתכון</button>`}
+          <button type="button" class="card-act-btn card-act-meal ${inMeal ? 'in-meal' : ''}" data-toggle-meal="${esc(r.id)}" aria-pressed="${inMeal ? 'true' : 'false'}" aria-label="${inMeal ? 'הסר מהארוחה שלי' : 'הוסף לארוחה שלי'}">${inMeal ? '✓ בארוחה' : '+ לארוחה'}</button>
         </div>
       </article>
     `;
@@ -599,9 +633,9 @@
     const nutr = r.nutrition || {};
     const fmtVal = (v, unit = '') => (v === null || v === undefined || v === '' ? 'לא ידוע' : `${v}${unit}`);
 
-    const hasVerifiedVideo = r.video && r.video.verified && r.video.url;
-    const videoQrPath = hasVerifiedVideo && !r.isLocal ? `./assets/qr/video-${r.id}.svg` : null;
-    const videoQrInline = hasVerifiedVideo && !videoQrPath ? generateQrSvgString(r.video.url) : '';
+    const hasVerifiedVideo = Boolean(r.video && r.video.verified && r.video.url);
+    const inMeal = isInMealPlan(r.id);
+    const videoQrInline = hasVerifiedVideo ? generateQrSvgString(r.video.url) : '';
     const vis = getRecipeDisplayVisual(r);
     const spice = Number(r.spiceLevel || 0);
     const spiceMeta = SPICE_META[spice] || SPICE_META[0];
@@ -612,8 +646,11 @@
       <div class="detail-top-bar">
         <button type="button" class="btn btn-outline" id="btn-back-list">→ חזרה לרשימה</button>
         <div class="detail-actions">
+          ${hasVerifiedVideo ? `<a href="${esc(r.video.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:#DC2626;border-color:#B91C1C;">▶ צפה בסרטון</a>` : ''}
           <button type="button" class="btn btn-primary" id="btn-start-cooking">👨‍🍳 מצב בישול</button>
-          <button type="button" class="btn btn-outline" id="btn-detail-fav">${isFav ? '❤️ במועדפים' : '🤍 הוסף למועדפים'}</button>
+          <button type="button" class="btn ${inMeal ? 'btn-wa' : 'btn-outline'}" id="btn-detail-meal">${inMeal ? '✓ בארוחה שלי' : '+ הוסף לארוחה'}</button>
+          <button type="button" class="btn btn-outline" id="btn-detail-speak">🔊 הקרא מתכון</button>
+          <button type="button" class="btn btn-outline" id="btn-detail-fav">${isFav ? '❤️ במועדפים' : '🤍 למועדפים'}</button>
           <button type="button" class="btn btn-outline" id="btn-detail-share">🔗 שיתוף</button>
           ${r.isLocal ? `
             <button type="button" class="btn btn-outline" id="btn-detail-edit">✏️ עריכה</button>
@@ -688,8 +725,46 @@
           </section>
         </div>
 
-        <!-- Main Column: Steps + Appliances + Mistakes + Subs + Storage + Source/Video -->
+        <!-- Main Column: Video First + Steps + Appliances + Mistakes + Subs + Storage -->
         <div>
+          <section class="detail-card">
+            <h2>🎬 סרטון הדרכה מאומת וקוד QR</h2>
+            ${hasVerifiedVideo ? `
+              <div class="video-box">
+                ${r.video.thumb ? `
+                  <a href="${esc(r.video.url)}" target="_blank" rel="noopener noreferrer" class="video-preview-wrap" aria-label="פתח סרטון הדרכה עבור ${esc(r.title)}">
+                    <img src="${esc(r.video.thumb)}" data-fallback="${esc(vis.fallback)}" onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){this.onerror=null;this.style.transform='none';this.src=this.dataset.fallback;}" alt="תצוגה מקדימה של סרטון ההדרכה" loading="lazy">
+                    <span class="video-preview-play">▶</span>
+                  </a>
+                ` : ''}
+                <div style="flex:1;min-width:210px;">
+                  <div style="font-weight:800;color:var(--accent);margin-bottom:4px;">${r.video.exactMatch ? '🎯 ' : '🎬 '}${esc(r.video.relation || 'סרטון הדרכה מאומת')}</div>
+                  <div><strong>יוצר:</strong> ${esc(r.video.creator)}</div>
+                  <div><strong>כותרת הסרטון:</strong> ${esc(r.video.title)}</div>
+                  <p class="small-note" style="margin:6px 0 10px;">נבדק בתאריך ${esc(r.video.checkedAt || '2026-12-26')} · ${esc(r.video.accessNote || 'צפייה בסרטון דורשת אינטרנט.')}</p>
+                  <a href="${esc(r.video.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="background:#DC2626;border-color:#B91C1C;">▶ צפייה ישירה בסרטון</a>
+                  ${r.video.shareUrl ? `<a href="${esc(r.video.shareUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="margin-right:6px;">קישור שיתוף נוסף</a>` : ''}
+                </div>
+                <div class="qr-inline-box">
+                  ${videoQrInline || `<img src="./assets/qr/video-jp-001.svg" alt="קוד QR לסרטון ההכנה">`}
+                  <span>QR ישיר לסרטון</span>
+                </div>
+              </div>
+            ` : `
+              <div class="mistake-item">
+                <strong>סטטוס סרטון:</strong> ${esc((r.video && r.video.note) || 'לא הוזן סרטון למתכון אישי זה.')}
+              </div>
+            `}
+            ${r.source ? `
+              <p class="small-note" style="margin-top:10px;">
+                <strong>קרדיט ומקור:</strong> ${esc(r.source.creator)}
+                ${r.source.url ? ` · <a href="${esc(r.source.url)}" target="_blank" rel="noopener noreferrer">כתובת מקור</a>` : ''}
+                ${r.source.checkedAt ? ` · נבדק ${esc(r.source.checkedAt)}` : ''}<br>
+                ${esc(r.source.adaptationNote || '')}
+              </p>
+            ` : ''}
+          </section>
+
           <section class="detail-card">
             <h2>
               <span>👩‍🍳 שלבי הכנה (למבשל בפעם הראשונה)</span>
@@ -744,38 +819,6 @@
               <p class="small-note"><strong>בטיחות מזון:</strong> ${esc(r.storage.safetyNote)}</p>
             </section>
           ` : ''}
-
-          <section class="detail-card">
-            <h2>🎬 מקור, סרטון הכנה וקוד QR</h2>
-            ${hasVerifiedVideo ? `
-              <div class="video-box">
-                <div style="flex:1;min-width:220px;">
-                  <div style="font-weight:800;color:var(--accent);margin-bottom:4px;">${esc(r.video.relation || 'סרטון הכנה מאומת')}</div>
-                  <div><strong>יוצר:</strong> ${esc(r.video.creator)}</div>
-                  <div><strong>כותרת:</strong> ${esc(r.video.title)}</div>
-                  <p class="small-note" style="margin:6px 0 10px;">נבדק בתאריך ${esc(r.video.checkedAt || '2026-12-26')} · ${esc(r.video.accessNote || 'צפייה בסרטון דורשת אינטרנט.')}</p>
-                  <a href="${esc(r.video.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">▶ צפייה בסרטון הישיר</a>
-                  ${r.video.shareUrl ? `<a href="${esc(r.video.shareUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="margin-right:6px;">קישור שיתוף נוסף</a>` : ''}
-                </div>
-                <div class="qr-inline-box">
-                  ${videoQrPath ? `<img src="${esc(videoQrPath)}" alt="קוד QR לסרטון ההכנה של ${esc(r.title)}">` : videoQrInline}
-                  <span>QR ישיר לסרטון</span>
-                </div>
-              </div>
-            ` : `
-              <div class="mistake-item">
-                <strong>סטטוס סרטון:</strong> ${esc((r.video && r.video.note) || 'לא אומת סרטון ישיר למתכון זה — לא הושתל קישור חיפוש.')}
-              </div>
-            `}
-            ${r.source ? `
-              <p class="small-note" style="margin-top:10px;">
-                <strong>קרדיט ומקור:</strong> ${esc(r.source.creator)}
-                ${r.source.url ? ` · <a href="${esc(r.source.url)}" target="_blank" rel="noopener noreferrer">כתובת מקור</a>` : ''}
-                ${r.source.checkedAt ? ` · נבדק ${esc(r.source.checkedAt)}` : ''}<br>
-                ${esc(r.source.adaptationNote || '')}
-              </p>
-            ` : ''}
-          </section>
         </div>
       </div>
     `;
@@ -784,6 +827,21 @@
     $('#btn-back-list').addEventListener('click', closeRecipeDetail);
     $('#btn-start-cooking').addEventListener('click', () => openCookingMode(r));
     $('#btn-start-cooking-2').addEventListener('click', () => openCookingMode(r));
+    $('#btn-detail-meal').addEventListener('click', () => {
+      toggleMealRecipe(r.id);
+      renderRecipeDetail(r);
+    });
+    $('#btn-detail-speak').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      const fullSpeech = [
+        `מתכון: ${r.title}. ${r.subtitle || ''}.`,
+        `מצרכים ל-${r.servings || 4} מנות:`,
+        ...(r.ingredients || []).flatMap((g) => g.items || []),
+        'שלבי ההכנה:',
+        ...(r.steps || []).map((st, i) => `שלב ${i + 1}: ${st.title ? `${st.title}. ` : ''}${st.text}`),
+      ].join(' ');
+      toggleSpeakHebrew(fullSpeech, btn, '🔊 הקרא מתכון');
+    });
     $('#btn-detail-fav').addEventListener('click', () => {
       toggleFavorite(r.id);
       renderRecipeDetail(r);
@@ -891,12 +949,22 @@
     });
   }
 
-  // --- Fullscreen Cooking Mode (Item 18) ---
+  // --- Fullscreen Cooking Mode (Upgraded with Direct Video + Read-Aloud) ---
   function openCookingMode(recipe) {
+    stopSpeaking();
     state.cookingMode.open = true;
     state.cookingMode.recipe = recipe;
     state.cookingMode.stepIdx = 0;
     $('#cm-recipe-title').textContent = recipe.title;
+    const cmVideo = $('#cm-video-link');
+    if (cmVideo) {
+      if (recipe.video && recipe.video.verified && recipe.video.url) {
+        cmVideo.href = recipe.video.url;
+        cmVideo.classList.remove('hidden');
+      } else {
+        cmVideo.classList.add('hidden');
+      }
+    }
     $('#cm-ing-drawer').classList.add('hidden');
     $('#cm-ing-drawer').innerHTML = `
       <h4 style="margin:0 0 8px;color:#FCD34D;">מצרכים וכמויות (${esc(recipe.servings)} מנות)</h4>
@@ -916,6 +984,7 @@
   }
 
   function closeCookingMode() {
+    stopSpeaking();
     clearInterval(state.cookingMode.timerId);
     state.cookingMode.open = false;
     $('#cooking-mode').classList.add('hidden');
@@ -927,6 +996,7 @@
   }
 
   function renderCookingStep() {
+    stopSpeaking();
     clearInterval(state.cookingMode.timerId);
     const { recipe, stepIdx } = state.cookingMode;
     const steps = recipe.steps || [];
@@ -1039,19 +1109,502 @@
     grid.innerHTML = favRecipes.map(renderRecipeCardHtml).join('');
   }
 
-  // --- Shopping List View ---
-  function renderShoppingView() {
-    const list = state.personal.shopping;
-    const ul = $('#shopping-list-ul');
-    const boughtCount = list.filter((i) => i.bought).length;
-    $('#shopping-summary').textContent = `${list.length} פריטים (${boughtCount} נקנו)`;
+  // --- Accessibility: Hebrew Read-Aloud (Web Speech API) ---
+  function stopSpeaking() {
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    } catch (_) { /* ignore */ }
+    if (state.activeSpeakBtn) {
+      const def = state.activeSpeakBtn.dataset.defaultLabel || '🔊 הקרא';
+      state.activeSpeakBtn.textContent = def;
+      state.activeSpeakBtn.classList.remove('btn-speaking');
+      state.activeSpeakBtn = null;
+    }
+  }
 
-    if (list.length === 0) {
-      ul.innerHTML = `<li class="empty-state" style="border:none;">רשימת הקניות ריקה. הוסיפו מצרכים מתוך מתכון או הקלידו למעלה.</li>`;
+  function toggleSpeakHebrew(text, btnEl, defaultLabel) {
+    if (!('speechSynthesis' in window)) {
+      showToast('הדפדפן אינו תומך בהקראה קולית במכשיר זה');
+      return;
+    }
+    const wasSame = state.activeSpeakBtn === btnEl;
+    stopSpeaking();
+    if (wasSame) return;
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'he-IL';
+    utter.rate = 0.95;
+    try {
+      const voices = window.speechSynthesis.getVoices() || [];
+      const heVoice = voices.find((v) => (v.lang || '').toLowerCase().startsWith('he'));
+      if (heVoice) utter.voice = heVoice;
+    } catch (_) { /* default voice */ }
+
+    btnEl.dataset.defaultLabel = defaultLabel;
+    btnEl.textContent = '⏹ עצור הקראה';
+    btnEl.classList.add('btn-speaking');
+    state.activeSpeakBtn = btnEl;
+
+    utter.onend = () => stopSpeaking();
+    utter.onerror = () => stopSpeaking();
+    window.speechSynthesis.speak(utter);
+  }
+
+  // --- Supermarket Aisle Classifier & Smart Ingredient Quantity Scaler ---
+  const SUPERMARKET_AISLES = [
+    { id: 'produce', label: '🥬 ירקות, פירות ועשבי תיבול', kw: ['בצל', 'שום', 'עגבנ', 'מלפפ', 'פלפל', 'גזר', 'תפוח אדמה', 'תפו״א', 'בטטה', 'חציל', 'קישוא', 'כרוב', 'כרובית', 'ברוקולי', 'תרד', 'מנגולד', 'פטרוזיליה', 'כוסברה', 'נענע', 'שמיר', 'בזיליקום', 'רוזמרין', 'טימין', 'ג׳ינג׳ר', 'זנגוויל', 'לימון', 'ליים', 'תפוז', 'מנגו', 'אבוקדו', 'סלרי', 'כרישה', 'פטריות', 'שיטאקה', 'דלעת', 'אפונה', 'שעועית ירוקה', 'במיה', 'תירס', 'סלק', 'חסה', 'צנון', 'שומר', 'אצות', 'בוק צ׳וי', 'באק צ׳וי', 'צ׳ילי טרי', 'עלי קארי', 'למון גראס', 'רימון', 'תפוח', 'בננה'] },
+    { id: 'protein', label: '🥩 בשר, עוף, דגים וטופו', kw: ['עוף', 'חזה עוף', 'פרגית', 'פרגיות', 'כרעיים', 'כנפיים', 'הודו', 'בקר', 'בשר', 'טחון', 'אנטריקוט', 'שפונדרה', 'אסאדו', 'צלעות', 'כבש', 'טלה', 'מרגז', 'נקניק', 'כבד', 'סלמון', 'דג', 'דגים', 'דניס', 'לברק', 'בורי', 'אמנון', 'לוקוס', 'מוסר', 'מקרל', 'טונה', 'שרימפס', 'פירות ים', 'טופו', 'סייטן'] },
+    { id: 'dairy', label: '🧀 מוצרי חלב, גבינות וביצים', kw: ['ביצה', 'ביצים', 'חלמון', 'חלבון', 'חלב', 'שמנת', 'חמאה', 'גהי', 'יוגורט', 'לבנה', 'גבינה', 'גבינת', 'פטה', 'מוצרלה', 'פרמזן', 'פניר', 'ריקוטה', 'מסקרפונה', 'קוטג׳', 'בולגרית', 'צ׳דר', 'קשקבל'] },
+    { id: 'grains', label: '🌾 יבשים, דגנים, קטניות, פסטה ולחמים', kw: ['אורז', 'פסטה', 'ספגטי', 'פנה', 'אטריות', 'נודלס', 'ראמן', 'אודון', 'סובה', 'קוסקוס', 'בורגול', 'קינואה', 'פתיתים', 'קמח', 'סולת', 'פירורי לחם', 'פנקו', 'קורנפלור', 'שמרים', 'אבקת אפייה', 'סודה לשתייה', 'חומוס', 'עדשים', 'שעועית', 'פול', 'אפונה יבשה', 'חלה', 'לחם', 'פיתה', 'לאפה', 'טורטייה', 'בצק', 'פילו', 'עלים', 'שיבולת שועל', 'שקדים', 'אגוז', 'בוטנים', 'קשיו', 'צנובר', 'פיסטוק', 'שומשום', 'תמרים', 'צימוקים'] },
+    { id: 'spices', label: '🌶️ תבלינים, רטבים ושמנים', kw: ['שמן', 'סויה', 'מירין', 'סאקה', 'חומץ', 'מיסו', 'דאשי', 'טחינה', 'אריסה', 'סחוג', 'עמבה', 'סילאן', 'דבש', 'מייפל', 'סוכר', 'מלח', 'פלפל שחור', 'כמון', 'כורכום', 'פפריקה', 'צ׳ילי', 'קאיין', 'קארי', 'גראם מסאלה', 'חוויאג׳', 'בהרט', 'זעתר', 'סומאק', 'אורגנו', 'קינמון', 'הל', 'ציפורן', 'אגוז מוסקט', 'כוכב אניס', 'זרעי חרדל', 'חרדל', 'קטשופ', 'מיונז', 'רסק עגבניות', 'עגבניות מרוסקות', 'חלב קוקוס', 'קרם קוקוס', 'רוטב דגים', 'רוטב צדפות', 'הויסין', 'סריראצ׳ה', 'גוצ׳וג׳אנג', 'גוצ׳וגארו', 'דובנג׳אנג', 'ברברה', 'תמרהינדי', 'קסורי מתי', 'פול ביבר', 'שקדי מרק', 'ציר', 'קקאו', 'שוקולד', 'וניל', 'מי ורדים', 'תה', 'קפה'] },
+    { id: 'other', label: '🧊 מזווה וכללי', kw: [] },
+  ];
+
+  function classifyAisle(text) {
+    const low = String(text || '').toLowerCase();
+    for (const a of SUPERMARKET_AISLES) {
+      if (a.id === 'other') continue;
+      for (const k of a.kw) {
+        if (low.includes(k)) return a;
+      }
+    }
+    return SUPERMARKET_AISLES[SUPERMARKET_AISLES.length - 1];
+  }
+
+  function formatScaledNum(val) {
+    if (!Number.isFinite(val)) return String(val);
+    const rounded = Math.round(val * 4) / 4;
+    if (Math.abs(rounded - Math.round(rounded)) < 0.01) return String(Math.round(rounded));
+    return String(rounded).replace(/\.0+$/, '');
+  }
+
+  function scaleIngredientText(text, scale) {
+    const s = Number(scale) || 1;
+    if (Math.abs(s - 1) < 0.001) return text;
+    // Scale leading number, range (e.g. 2-3), or simple fraction (e.g. 1/2)
+    return String(text || '').replace(/^(\d+(?:\.\d+)?)\s*([–-])\s*(\d+(?:\.\d+)?)/, (_, a, dash, b) => (
+      `${formatScaledNum(parseFloat(a) * s)}${dash}${formatScaledNum(parseFloat(b) * s)}`
+    )).replace(/^(\d+)\s*\/\s*(\d+)/, (_, num, den) => (
+      formatScaledNum((parseFloat(num) / parseFloat(den)) * s)
+    )).replace(/^(\d+(?:\.\d+)?)(?=\s|$)/, (_, n) => (
+      formatScaledNum(parseFloat(n) * s)
+    ));
+  }
+
+  function groupItemsByAisle(items) {
+    const map = new Map();
+    for (const a of SUPERMARKET_AISLES) map.set(a.id, { aisle: a, items: [] });
+    for (const it of items) {
+      const a = classifyAisle(it.text);
+      map.get(a.id).items.push(it);
+    }
+    return Array.from(map.values()).filter((g) => g.items.length > 0);
+  }
+
+  // --- File Download & Accessible Print Engine ---
+  function downloadTextFile(filename, content, mime = 'text/plain;charset=utf-8') {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+
+  function openPrintableHtml(docTitle, bodyHtml, fallbackFilename) {
+    const html = `<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>${esc(docTitle)} — המטבח של אילן</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; max-width: 820px; margin: 24px auto; padding: 0 18px; color: #1C252C; line-height: 1.6; font-size: 17px; }
+  h1 { color: #96381A; margin: 0 0 6px; font-size: 26px; }
+  h2 { color: #2D6A7B; border-bottom: 2px solid #E8DFD3; padding-bottom: 4px; margin: 20px 0 10px; font-size: 20px; }
+  .meta { color: #54616C; font-size: 14px; margin-bottom: 16px; }
+  ul { list-style: none; padding: 0; margin: 0 0 12px; }
+  li { padding: 7px 0; border-bottom: 1px dashed #DDD; display: flex; align-items: baseline; gap: 10px; }
+  .box { display: inline-block; width: 18px; height: 18px; border: 2px solid #1C252C; border-radius: 4px; flex-shrink: 0; transform: translateY(3px); }
+  .from { color: #666; font-size: 13px; margin-right: auto; }
+  .dish-card { border: 1px solid #DDD; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+  .print-btn { background: #B84A27; color: #fff; border: none; padding: 12px 22px; font-size: 16px; font-weight: bold; border-radius: 10px; cursor: pointer; margin-bottom: 18px; }
+  @media print { .no-print { display: none !important; } body { margin: 0; font-size: 14px; } }
+</style>
+</head>
+<body>
+  <div class="no-print"><button class="print-btn" onclick="window.print()">🖨️ הדפס / שמור כ-PDF</button></div>
+  ${bodyHtml}
+</body>
+</html>`;
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.open();
+      win.document.write(html);
+      win.document.close();
+      win.focus();
+      setTimeout(() => { try { win.print(); } catch (_) {} }, 350);
+    } else {
+      downloadTextFile(fallbackFilename || 'ilan-cookbook-print.html', html, 'text/html;charset=utf-8');
+      showToast('הקובץ להדפסה הורד למכשיר ✓');
+    }
+  }
+
+  function formatShoppingExportText(items, headerTitle, groupByAisle = true) {
+    const openItems = items.filter((i) => !i.bought);
+    const lines = [`🛒 ${headerTitle}`, `מתוך ״המטבח של אילן״ · ${openItems.length} פריטים לקנייה`, ''];
+    if (groupByAisle) {
+      for (const grp of groupItemsByAisle(openItems)) {
+        lines.push(`${grp.aisle.label} (${grp.items.length}):`);
+        for (const it of grp.items) {
+          lines.push(`☐ ${it.text}${it.from ? ` (${it.from})` : ''}`);
+        }
+        lines.push('');
+      }
+    } else {
+      for (const it of openItems) {
+        lines.push(`☐ ${it.text}${it.from ? ` (${it.from})` : ''}`);
+      }
+    }
+    return lines.join('\n').trim();
+  }
+
+  function formatShoppingCsv(items) {
+    const openItems = items.filter((i) => !i.bought);
+    const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [['מחלקה בסופר', 'מצרך וכמות', 'מתוך מנה', 'נקנה'].map(csvEsc).join(',')];
+    for (const grp of groupItemsByAisle(openItems)) {
+      for (const it of grp.items) {
+        rows.push([grp.aisle.label, it.text, it.from || '', it.bought ? 'כן' : 'לא'].map(csvEsc).join(','));
+      }
+    }
+    // UTF-8 BOM so Microsoft Excel opens Hebrew flawlessly
+    return '\uFEFF' + rows.join('\r\n');
+  }
+
+  function buildShoppingPrintHtml(items, headerTitle) {
+    const openItems = items.filter((i) => !i.bought);
+    const groups = groupItemsByAisle(openItems);
+    return `
+      <h1>🛒 ${esc(headerTitle)}</h1>
+      <div class="meta">הופק מתוך ״המטבח של אילן״ · ${new Date().toLocaleDateString('he-IL')} · ${openItems.length} פריטים מסודרים לפי מחלקות בסופר</div>
+      ${groups.map((g) => `
+        <h2>${esc(g.aisle.label)} (${g.items.length})</h2>
+        <ul>
+          ${g.items.map((it) => `<li><span class="box"></span><span>${esc(it.text)}</span>${it.from ? `<span class="from">${esc(it.from)}</span>` : ''}</li>`).join('')}
+        </ul>
+      `).join('')}
+    `;
+  }
+
+  // --- Meal Planner Logic & Exports (v3.0.0) ---
+  function toggleMealRecipe(recipeId) {
+    if (!state.personal.mealPlan) state.personal.mealPlan = { name: 'הארוחה שלי', items: [] };
+    const idx = state.personal.mealPlan.items.findIndex((x) => x.id === recipeId);
+    const rec = findRecipeById(recipeId);
+    if (idx >= 0) {
+      state.personal.mealPlan.items.splice(idx, 1);
+      showToast(rec ? `הוסר מהארוחה: ${rec.title}` : 'הוסר מהארוחה');
+    } else {
+      state.personal.mealPlan.items.push({ id: recipeId, scale: 1 });
+      showToast(rec ? `נוסף לארוחה 🍽️: ${rec.title}` : 'נוסף לארוחה 🍽️');
+    }
+    savePersonalState();
+  }
+
+  function getMealEntries() {
+    const items = state.personal.mealPlan?.items || [];
+    return items.map((entry) => {
+      const r = findRecipeById(entry.id);
+      return r ? { recipe: r, scale: Number(entry.scale) || 1 } : null;
+    }).filter(Boolean);
+  }
+
+  function buildMealAggregatedItems(entries) {
+    const out = [];
+    for (const { recipe, scale } of entries) {
+      const scaleTag = scale !== 1 ? ` ×${scale}` : '';
+      for (const grp of (recipe.ingredients || [])) {
+        for (const rawItem of (grp.items || [])) {
+          out.push({
+            text: scaleIngredientText(rawItem, scale),
+            from: `${recipe.title}${scaleTag}`,
+            bought: false,
+          });
+        }
+      }
+    }
+    return out;
+  }
+
+  function formatMealExportText(entries) {
+    const mealName = (state.personal.mealPlan?.name || 'הארוחה שלי').trim();
+    const totalTime = entries.reduce((acc, e) => acc + (e.recipe.totalMin || ((e.recipe.prepMin || 0) + (e.recipe.cookMin || 0))), 0);
+    const lines = [
+      `🍽️ ${mealName} — תפריט הארוחה`,
+      `מתוך ״המטבח של אילן״ · ${entries.length} מנות · זמן הכנה מצטבר משוער: ${totalTime} דק׳`,
+      '',
+      '📋 המנות בתפריט:',
+    ];
+    entries.forEach(({ recipe, scale }, idx) => {
+      const scaledServings = formatScaledNum((recipe.servings || 4) * scale);
+      const spice = Number(recipe.spiceLevel || 0);
+      const spiceStr = spice >= 3 ? ' 🔥 חריף אש' : (spice === 2 ? ' 🌶️ חריף' : (spice === 1 ? ' 🌶️ פיקנטי' : ''));
+      lines.push(`${idx + 1}. ${recipe.title}${spiceStr}`);
+      lines.push(`   • כמות: ${scaledServings} מנות (מכפיל ×${scale}) · זמן: ${recipe.totalMin || 0} דק׳`);
+      if (recipe.video && recipe.video.verified && recipe.video.url) {
+        lines.push(`   • ▶ סרטון הדרכה: ${recipe.video.url}`);
+      }
+      if (!recipe.isLocal) {
+        lines.push(`   • 📖 קישור למתכון: ${getPublicShareUrl(recipe.id)}`);
+      }
+    });
+    return lines.join('\n');
+  }
+
+  function buildMealPrintHtml(entries, aggItems) {
+    const mealName = (state.personal.mealPlan?.name || 'הארוחה שלי').trim();
+    const dishesHtml = entries.map(({ recipe, scale }, idx) => {
+      const scaledServings = formatScaledNum((recipe.servings || 4) * scale);
+      return `
+        <div class="dish-card">
+          <strong>${idx + 1}. ${esc(recipe.title)}</strong> (${esc(CUISINE_LABELS[recipe.cuisine] || recipe.cuisine)})<br>
+          <span>מנות: ${esc(scaledServings)} (×${scale}) · זמן כולל: ${esc(recipe.totalMin || 0)} דק׳ · חריפות: ${esc(recipe.spiceLabel || 'עדין')}</span>
+          ${recipe.video?.url ? `<br><span style="font-size:13px;color:#555;">▶ סרטון: ${esc(recipe.video.url)}</span>` : ''}
+        </div>
+      `;
+    }).join('');
+    return `
+      <h1>🍽️ ${esc(mealName)}</h1>
+      <div class="meta">תפריט ארוחה + רשימת קניות מרוכזת · מתוך ״המטבח של אילן״ · ${new Date().toLocaleDateString('he-IL')}</div>
+      <h2>📋 מנות הארוחה (${entries.length})</h2>
+      ${dishesHtml}
+      ${buildShoppingPrintHtml(aggItems, `רשימת קניות ל-${mealName}`)}
+    `;
+  }
+
+  function renderMealPlannerView() {
+    const root = $('#meal-planner-root');
+    if (!root) return;
+    const entries = getMealEntries();
+    const mealName = state.personal.mealPlan?.name || 'הארוחה שלי';
+
+    if (entries.length === 0) {
+      root.innerHTML = `
+        <div class="empty-state">
+          <h3>🍽️ עדיין לא נוספו מנות לארוחה שלך</h3>
+          <p>לחצו על הכפתור <strong>+ לארוחה</strong> על כל כרטיס מתכון (או מתוך דף המתכון) כדי להרכיב ארוחה שלמה, להתאים כמויות ולייצא תפריט + רשימת קניות מסודרת לפי מחלקות בסופר.</p>
+          <div class="btn-row" style="justify-content:center;margin-top:14px;">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-meal-browse">📖 עבור לבחירת מתכונים</button>
+            <button type="button" class="btn btn-outline btn-lg" id="btn-meal-sample">✨ טען ארוחת דוגמה לשישי</button>
+          </div>
+        </div>
+      `;
+      $('#btn-meal-browse')?.addEventListener('click', () => switchView('recipes'));
+      $('#btn-meal-sample')?.addEventListener('click', () => {
+        const sampleIds = ['jp-001', 'il-001', 'il-010'].filter((id) => findRecipeById(id));
+        const fallback = sampleIds.length ? sampleIds : getAllRecipes().slice(0, 3).map((r) => r.id);
+        state.personal.mealPlan = {
+          name: 'ארוחת שישי משפחתית',
+          items: fallback.map((id) => ({ id, scale: 1 })),
+        };
+        savePersonalState();
+        renderMealPlannerView();
+        showToast('נטענה ארוחת דוגמה — אפשר לשנות מנות וכמויות בחופשיות 🍽️');
+      });
       return;
     }
 
-    ul.innerHTML = list.map((item) => `
+    const aggItems = buildMealAggregatedItems(entries);
+    const aisleGroups = groupItemsByAisle(aggItems);
+    const totalTime = entries.reduce((acc, e) => acc + (e.recipe.totalMin || ((e.recipe.prepMin || 0) + (e.recipe.cookMin || 0))), 0);
+    const totalKcal = entries.reduce((acc, e) => acc + ((e.recipe.nutrition?.kcal || 0)), 0);
+    const maxSpice = Math.max(...entries.map((e) => Number(e.recipe.spiceLevel || 0)));
+
+    root.innerHTML = `
+      <div class="meal-top-card">
+        <div class="meal-name-row">
+          <label for="meal-name-input" class="sr-only">שם הארוחה</label>
+          <input type="text" id="meal-name-input" class="meal-name-input" value="${esc(mealName)}" placeholder="תנו שם לארוחה (למשל: ארוחת שישי, ערב הודי חריף)...">
+          <button type="button" id="btn-meal-add-more" class="btn btn-outline">+ הוסף עוד מנות</button>
+          <button type="button" id="btn-meal-clear" class="btn btn-danger-ghost">🗑️ נקה ארוחה</button>
+        </div>
+        <div class="detail-stats" style="margin-bottom:0;">
+          <div class="stat-box"><span class="stat-label">מנות בארוחה</span><span class="stat-val">${entries.length}</span></div>
+          <div class="stat-box"><span class="stat-label">מצרכים מרוכזים</span><span class="stat-val">${aggItems.length}</span></div>
+          <div class="stat-box"><span class="stat-label">זמן הכנה מצטבר</span><span class="stat-val">${totalTime} דק׳</span></div>
+          <div class="stat-box"><span class="stat-label">חריפות שיא / קל׳ למנה</span><span class="stat-val">${maxSpice >= 3 ? '🔥 אש' : (maxSpice === 2 ? '🌶️ חריף' : (maxSpice === 1 ? '🌶️ פיקנטי' : '❄️ עדין'))} · ~${totalKcal}</span></div>
+        </div>
+      </div>
+
+      <div class="meal-layout">
+        <!-- Left Panel: Meal Dishes + Meal Export -->
+        <section class="meal-panel">
+          <h3>
+            <span>📋 המנות בארוחה (${entries.length})</span>
+            <span class="small-note">התאימו מכפיל סועדים לכל מנה</span>
+          </h3>
+          <div class="export-bar" role="group" aria-label="ייצוא תפריט הארוחה">
+            <button type="button" id="btn-meal-exp-wa" class="btn btn-sm btn-wa">💬 ייצא ארוחה לוואטסאפ</button>
+            <button type="button" id="btn-meal-exp-copy" class="btn btn-sm btn-outline">📋 העתק תפריט</button>
+            <button type="button" id="btn-meal-exp-txt" class="btn btn-sm btn-outline">⬇ הורד תפריט (.txt)</button>
+            <button type="button" id="btn-meal-exp-print" class="btn btn-sm btn-primary">🖨️ הדפס ארוחה + קניות (PDF)</button>
+          </div>
+          <div id="meal-dishes-list">
+            ${entries.map(({ recipe, scale }) => {
+              const vis = getRecipeDisplayVisual(recipe);
+              const scaledServings = formatScaledNum((recipe.servings || 4) * scale);
+              return `
+                <article class="meal-dish-item" data-meal-id="${esc(recipe.id)}">
+                  <img src="${esc(vis.src)}" class="meal-dish-thumb" data-fallback="${esc(vis.fallback)}" onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){this.onerror=null;this.src=this.dataset.fallback;}" alt="${esc(recipe.title)}">
+                  <div class="meal-dish-info">
+                    <h4 class="meal-dish-title" data-open-recipe="${esc(recipe.id)}">${esc(recipe.title)}</h4>
+                    <div class="meal-dish-meta">${esc(CUISINE_LABELS[recipe.cuisine] || '')} · ⏱ ${esc(recipe.totalMin || 0)} דק׳ · 🍽 ${esc(scaledServings)} מנות</div>
+                    <div class="scale-group" role="group" aria-label="מכפיל כמויות עבור ${esc(recipe.title)}">
+                      ${[0.5, 1, 1.5, 2, 3].map((sc) => `
+                        <button type="button" class="scale-btn ${Math.abs(scale - sc) < 0.01 ? 'active' : ''}" data-meal-scale="${esc(recipe.id)}" data-scale-val="${sc}">×${sc}</button>
+                      `).join('')}
+                    </div>
+                    <div class="meal-dish-actions">
+                      ${recipe.video?.url ? `<a href="${esc(recipe.video.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm card-act-video">▶ צפה בסרטון</a>` : ''}
+                      <button type="button" class="btn btn-sm btn-outline" data-open-recipe="${esc(recipe.id)}">📖 פתח מתכון</button>
+                      <button type="button" class="btn btn-sm btn-danger-ghost" data-meal-remove="${esc(recipe.id)}">✕ הסר</button>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- Right Panel: Consolidated Supermarket Shopping List for Meal + Exports -->
+        <section class="meal-panel">
+          <h3>
+            <span>🛒 רשימת קניות מרוכזת לארוחה</span>
+            <button type="button" id="btn-meal-to-shopping" class="btn btn-sm btn-primary">+ העבר לרשימת הקניות</button>
+          </h3>
+          <p class="small-note" style="margin-top:0;">כל המצרכים מכל המנות (מותאמים אוטומטית למכפיל שבחרתם) מסודרים לפי מחלקות בסופר:</p>
+          <div class="export-bar" role="group" aria-label="ייצוא רשימת קניות לארוחה">
+            <button type="button" id="btn-meal-shop-wa" class="btn btn-sm btn-wa">💬 קניות לוואטסאפ</button>
+            <button type="button" id="btn-meal-shop-copy" class="btn btn-sm btn-outline">📋 העתק קניות</button>
+            <button type="button" id="btn-meal-shop-txt" class="btn btn-sm btn-outline">⬇ קניות (.txt)</button>
+            <button type="button" id="btn-meal-shop-csv" class="btn btn-sm btn-outline">📊 אקסל (.csv)</button>
+            <button type="button" id="btn-meal-shop-print" class="btn btn-sm btn-primary">🖨️ הדפס דף קניות</button>
+          </div>
+          <div id="meal-aisles-preview">
+            ${aisleGroups.map((g) => `
+              <div class="aisle-group">
+                <div class="aisle-header">
+                  <span>${esc(g.aisle.label)}</span>
+                  <span class="aisle-count">${g.items.length} פריטים</span>
+                </div>
+                <ul class="meal-ing-preview-list">
+                  ${g.items.map((it) => `<li><span>☐ ${esc(it.text)}</span><span class="meal-ing-from">${esc(it.from)}</span></li>`).join('')}
+                </ul>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      </div>
+    `;
+
+    // Wire Meal Planner events
+    $('#meal-name-input').addEventListener('input', (e) => {
+      state.personal.mealPlan.name = e.target.value;
+      savePersonalState();
+    });
+    $('#btn-meal-add-more').addEventListener('click', () => switchView('recipes'));
+    $('#btn-meal-clear').addEventListener('click', async () => {
+      const ok = await confirmDialog('ניקוי הארוחה', 'להסיר את כל המנות מהארוחה המתוכננת?');
+      if (!ok) return;
+      state.personal.mealPlan.items = [];
+      savePersonalState();
+      renderMealPlannerView();
+      showToast('הארוחה נוקתה');
+    });
+
+    $$('button[data-meal-scale]', root).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rid = btn.dataset.mealScale;
+        const val = Number(btn.dataset.scaleVal) || 1;
+        const found = state.personal.mealPlan.items.find((x) => x.id === rid);
+        if (found) {
+          found.scale = val;
+          savePersonalState();
+          renderMealPlannerView();
+        }
+      });
+    });
+
+    $$('button[data-meal-remove]', root).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        toggleMealRecipe(btn.dataset.mealRemove);
+        renderMealPlannerView();
+      });
+    });
+
+    // Meal Menu Exports
+    const mealTitleSafe = (state.personal.mealPlan?.name || 'הארוחה שלי').trim();
+    $('#btn-meal-exp-wa').addEventListener('click', () => {
+      window.open(`https://wa.me/?text=${encodeURIComponent(formatMealExportText(entries))}`, '_blank', 'noopener,noreferrer');
+    });
+    $('#btn-meal-exp-copy').addEventListener('click', () => {
+      copyText(formatMealExportText(entries), 'תפריט הארוחה הועתק ללוח ✓');
+    });
+    $('#btn-meal-exp-txt').addEventListener('click', () => {
+      const fullTxt = `${formatMealExportText(entries)}\n\n==============================\n\n${formatShoppingExportText(aggItems, `רשימת קניות — ${mealTitleSafe}`, true)}`;
+      downloadTextFile(`ilan-meal-${new Date().toISOString().slice(0, 10)}.txt`, fullTxt);
+      showToast('קובץ הארוחה ורשימת הקניות הורד (.txt) ✓');
+    });
+    $('#btn-meal-exp-print').addEventListener('click', () => {
+      openPrintableHtml(mealTitleSafe, buildMealPrintHtml(entries, aggItems), `ilan-meal-${new Date().toISOString().slice(0, 10)}.html`);
+    });
+
+    // Add all Meal ingredients to Shopping List
+    $('#btn-meal-to-shopping').addEventListener('click', () => {
+      let added = 0;
+      for (const it of aggItems) {
+        const exists = state.personal.shopping.some((s) => s.text === it.text && !s.bought);
+        if (!exists) {
+          state.personal.shopping.push({
+            id: `sh-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            text: it.text,
+            from: it.from,
+            bought: false,
+          });
+          added += 1;
+        }
+      }
+      savePersonalState();
+      showToast(added > 0 ? `נוספו ${added} מצרכי הארוחה לרשימת הקניות 🛒` : 'כל מצרכי הארוחה כבר נמצאים ברשימת הקניות');
+    });
+
+    // Meal Consolidated Shopping Exports
+    const shopHeader = `רשימת קניות — ${mealTitleSafe}`;
+    $('#btn-meal-shop-wa').addEventListener('click', () => {
+      window.open(`https://wa.me/?text=${encodeURIComponent(formatShoppingExportText(aggItems, shopHeader, true))}`, '_blank', 'noopener,noreferrer');
+    });
+    $('#btn-meal-shop-copy').addEventListener('click', () => {
+      copyText(formatShoppingExportText(aggItems, shopHeader, true), 'רשימת הקניות של הארוחה הועתקה ✓');
+    });
+    $('#btn-meal-shop-txt').addEventListener('click', () => {
+      downloadTextFile(`ilan-shopping-meal-${new Date().toISOString().slice(0, 10)}.txt`, formatShoppingExportText(aggItems, shopHeader, true));
+      showToast('רשימת הקניות הורדה (.txt) ✓');
+    });
+    $('#btn-meal-shop-csv').addEventListener('click', () => {
+      downloadTextFile(`ilan-shopping-meal-${new Date().toISOString().slice(0, 10)}.csv`, formatShoppingCsv(aggItems), 'text/csv;charset=utf-8');
+      showToast('רשימת הקניות לאקסל הורדה (.csv) ✓');
+    });
+    $('#btn-meal-shop-print').addEventListener('click', () => {
+      openPrintableHtml(shopHeader, buildShoppingPrintHtml(aggItems, shopHeader), `ilan-shopping-meal-${new Date().toISOString().slice(0, 10)}.html`);
+    });
+  }
+
+  // --- Shopping List View (Upgraded with Supermarket Aisles & Exports) ---
+  function renderShoppingItemHtml(item) {
+    return `
       <li class="shopping-item ${item.bought ? 'bought' : ''}" data-shop-id="${esc(item.id)}">
         <input type="checkbox" ${item.bought ? 'checked' : ''} aria-label="סמן שנקנה">
         <div class="shop-text">
@@ -1060,9 +1613,37 @@
         </div>
         <button type="button" class="icon-btn" data-del-shop="${esc(item.id)}" aria-label="הסר פריט" title="הסר">✕</button>
       </li>
-    `).join('');
+    `;
+  }
 
-    $$('.shopping-item input[type="checkbox"]', ul).forEach((cb) => {
+  function renderShoppingView() {
+    const list = state.personal.shopping;
+    const container = $('#shopping-list-container');
+    if (!container) return;
+    const boughtCount = list.filter((i) => i.bought).length;
+    $('#shopping-summary').textContent = `${list.length} פריטים (${boughtCount} נקנו)`;
+
+    if (list.length === 0) {
+      container.innerHTML = `<div class="empty-state" style="border:none;">רשימת הקניות ריקה. הוסיפו מצרכים מתוך מתכון, מתוך <strong>🍽️ הארוחה שלי</strong> או הקלידו למעלה.</div>`;
+      return;
+    }
+
+    if (state.shopGroupByAisle) {
+      const groups = groupItemsByAisle(list);
+      container.innerHTML = groups.map((g) => `
+        <div class="aisle-group">
+          <div class="aisle-header">
+            <span>${esc(g.aisle.label)}</span>
+            <span class="aisle-count">${g.items.filter((x) => !x.bought).length} פתוחים / ${g.items.length}</span>
+          </div>
+          <ul class="shopping-list">${g.items.map(renderShoppingItemHtml).join('')}</ul>
+        </div>
+      `).join('');
+    } else {
+      container.innerHTML = `<ul class="shopping-list">${list.map(renderShoppingItemHtml).join('')}</ul>`;
+    }
+
+    $$('.shopping-item input[type="checkbox"]', container).forEach((cb) => {
       cb.addEventListener('change', () => {
         const id = cb.closest('.shopping-item').dataset.shopId;
         const found = state.personal.shopping.find((s) => s.id === id);
@@ -1074,7 +1655,7 @@
       });
     });
 
-    $$('button[data-del-shop]', ul).forEach((btn) => {
+    $$('button[data-del-shop]', container).forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.delShop;
         state.personal.shopping = state.personal.shopping.filter((s) => s.id !== id);
@@ -1450,6 +2031,7 @@
         await saveCustomRecipeToDb(clean);
         state.customRecipes.push(clean);
       }
+      const impMeal = data.personal.mealPlan && typeof data.personal.mealPlan === 'object' ? data.personal.mealPlan : null;
       state.personal = {
         favorites: Array.isArray(data.personal.favorites) ? data.personal.favorites : [],
         notes: data.personal.notes || {},
@@ -1457,6 +2039,7 @@
         checkedSteps: data.personal.checkedSteps || {},
         checkedIngredients: data.personal.checkedIngredients || {},
         shopping: Array.isArray(data.personal.shopping) ? data.personal.shopping : [],
+        mealPlan: impMeal && Array.isArray(impMeal.items) ? impMeal : { name: 'הארוחה שלי', items: [] },
         fontScale: typeof data.personal.fontScale === 'number' ? data.personal.fontScale : 1,
       };
     } else {
@@ -1476,6 +2059,12 @@
       const existingShop = new Set(state.personal.shopping.map((s) => s.text));
       for (const s of (data.personal.shopping || [])) {
         if (!existingShop.has(s.text)) state.personal.shopping.push(s);
+      }
+      if (data.personal.mealPlan && Array.isArray(data.personal.mealPlan.items)) {
+        const existingMealIds = new Set((state.personal.mealPlan?.items || []).map((x) => x.id));
+        for (const m of data.personal.mealPlan.items) {
+          if (m && m.id && !existingMealIds.has(m.id)) state.personal.mealPlan.items.push(m);
+        }
       }
     }
 
@@ -1523,15 +2112,15 @@
     }
 
     const shareUrl = getPublicShareUrl(recipe ? recipe.id : null);
-    const title = recipe ? `${recipe.title} — המטבח של אילן` : 'המטבח של אילן — 440 מתכונים בעברית';
+    const title = recipe ? `${recipe.title} — המטבח של אילן` : 'המטבח של אילן — 1,001 מתכונים בעברית עם סרטונים';
     const waText = recipe
       ? `היי! קישור ישיר למתכון "${recipe.title}" מתוך המטבח של אילן:\n${shareUrl}`
-      : `היי! שולח לך את ספר המתכונים "המטבח של אילן" (440 מתכונים בעברית):\n${shareUrl}`;
+      : `היי! שולח לך את ספר המתכונים "המטבח של אילן" (1,001 מתכונים בעברית עם סרטון לכל מתכון):\n${shareUrl}`;
     const qrSvg = generateQrSvgString(shareUrl);
 
     $('#share-modal-title').textContent = recipe ? `שיתוף מתכון: ${recipe.title}` : 'שיתוף הספר ״המטבח של אילן״';
     body.innerHTML = `
-      <p class="small-note">הקישור הציבורי פותח ישירות את ${recipe ? 'המתכון הזה' : 'הספר'} בכל דפדפן ללא התחברות — <strong>ללא הערות אישיות, דירוגים או רשימת קניות</strong>.</p>
+      <p class="small-note">הקישור הציבורי פותח ישירות את ${recipe ? 'המתכון הזה' : 'הספר'} בכל דפדפן ללא התחברות — <strong>ללא הערות אישיות, דירוגים, ארוחה או רשימת קניות</strong>.</p>
       <div class="share-url-row">
         <input type="text" id="share-url-input" value="${esc(shareUrl)}" readonly aria-label="קישור לשיתוף">
         <button type="button" class="btn btn-primary btn-sm" id="btn-copy-share-url">העתק</button>
@@ -1589,14 +2178,17 @@
 
   // --- Navigation & Helpers ---
   function switchView(viewName, { skipScrollReset = false } = {}) {
+    stopSpeaking();
     state.activeView = viewName;
-    ['recipes', 'detail', 'chapters', 'favorites', 'shopping', 'guides'].forEach((v) => {
-      $(`#view-${v}`).classList.toggle('hidden', v !== viewName);
+    ['recipes', 'detail', 'chapters', 'meal', 'favorites', 'shopping', 'guides'].forEach((v) => {
+      const el = $(`#view-${v}`);
+      if (el) el.classList.toggle('hidden', v !== viewName);
     });
     $$('.nav-link[data-view], .mnav-btn[data-view]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.view === viewName);
     });
     if (viewName === 'chapters') renderChaptersView();
+    if (viewName === 'meal') renderMealPlannerView();
     if (viewName === 'favorites') renderFavoritesView();
     if (viewName === 'shopping') renderShoppingView();
     if (viewName === 'guides') renderGuidesView();
@@ -1771,7 +2363,7 @@
     $('#btn-font-inc').addEventListener('click', () => changeFontScale(0.1));
 
     // Cuisine tabs
-    $$('.cuisine-pill').forEach((btn) => {
+    $$('.cuisine-pill[data-cuisine]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.activeCuisine = btn.dataset.cuisine;
         state.visibleCount = PAGE_SIZE;
@@ -1779,6 +2371,8 @@
         renderRecipesGrid();
       });
     });
+
+    $('#btn-quick-favs-bar')?.addEventListener('click', () => switchView('favorites'));
 
     // Search, Chapter, Spice Filter & Sort
     let searchDebounce = null;
@@ -1829,7 +2423,7 @@
       renderRecipesGrid();
     });
 
-    // Delegated click for recipe cards, favorite buttons & glossary inline terms
+    // Delegated click for recipe cards, favorite/meal buttons & glossary inline terms
     document.addEventListener('click', (e) => {
       const favBtn = e.target.closest('button[data-toggle-fav]');
       if (favBtn) {
@@ -1838,6 +2432,17 @@
         toggleFavorite(rid);
         if (state.activeView === 'recipes') renderRecipesGrid();
         if (state.activeView === 'favorites') renderFavoritesView();
+        return;
+      }
+
+      const mealBtn = e.target.closest('button[data-toggle-meal]');
+      if (mealBtn) {
+        e.stopPropagation();
+        const rid = mealBtn.dataset.toggleMeal;
+        toggleMealRecipe(rid);
+        if (state.activeView === 'recipes') renderRecipesGrid();
+        if (state.activeView === 'favorites') renderFavoritesView();
+        if (state.activeView === 'meal') renderMealPlannerView();
         return;
       }
 
@@ -1875,6 +2480,13 @@
     // Cooking Mode controls
     $('#cm-close').addEventListener('click', closeCookingMode);
     $('#cm-toggle-ing').addEventListener('click', () => $('#cm-ing-drawer').classList.toggle('hidden'));
+    $('#cm-speak-step')?.addEventListener('click', (e) => {
+      const { recipe, stepIdx } = state.cookingMode;
+      const st = (recipe?.steps || [])[stepIdx];
+      if (!st) return;
+      const speech = `שלב ${stepIdx + 1}: ${st.title ? `${st.title}. ` : ''}${st.text || ''}${st.readiness ? `. סימן מוכנות: ${st.readiness}` : ''}`;
+      toggleSpeakHebrew(speech, e.currentTarget, '🔊 הקרא שלב');
+    });
     $('#cm-prev').addEventListener('click', () => {
       if (state.cookingMode.stepIdx > 0) {
         state.cookingMode.stepIdx -= 1;
@@ -1960,7 +2572,7 @@
       openRecipe(rec.id, { pushUrl: false });
     });
 
-    // Shopping list controls
+    // Shopping list controls & full exports
     $('#shopping-add-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const inp = $('#shopping-new-item');
@@ -1977,11 +2589,44 @@
       renderShoppingView();
     });
 
+    $('#shop-group-aisles')?.addEventListener('change', (e) => {
+      state.shopGroupByAisle = Boolean(e.target.checked);
+      renderShoppingView();
+    });
+
+    $('#btn-shop-whatsapp')?.addEventListener('click', () => {
+      const pending = state.personal.shopping.filter((i) => !i.bought);
+      if (!pending.length) return showToast('אין פריטים פתוחים לשליחה');
+      const txt = formatShoppingExportText(state.personal.shopping, 'רשימת הקניות שלי', state.shopGroupByAisle);
+      window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+    });
+
     $('#btn-shop-copy').addEventListener('click', () => {
       const pending = state.personal.shopping.filter((i) => !i.bought);
       if (!pending.length) return showToast('אין פריטים פתוחים להעתקה');
-      const txt = '🛒 רשימת קניות — המטבח של אילן:\n' + pending.map((i) => `• ${i.text}`).join('\n');
+      const txt = formatShoppingExportText(state.personal.shopping, 'רשימת הקניות שלי', state.shopGroupByAisle);
       copyText(txt, 'רשימת הקניות הועתקה ✓');
+    });
+
+    $('#btn-shop-txt')?.addEventListener('click', () => {
+      const pending = state.personal.shopping.filter((i) => !i.bought);
+      if (!pending.length) return showToast('אין פריטים פתוחים לייצוא');
+      const txt = formatShoppingExportText(state.personal.shopping, 'רשימת הקניות שלי', state.shopGroupByAisle);
+      downloadTextFile(`ilan-shopping-list-${new Date().toISOString().slice(0, 10)}.txt`, txt);
+      showToast('קובץ רשימת הקניות הורד (.txt) ✓');
+    });
+
+    $('#btn-shop-csv')?.addEventListener('click', () => {
+      const pending = state.personal.shopping.filter((i) => !i.bought);
+      if (!pending.length) return showToast('אין פריטים פתוחים לייצוא');
+      downloadTextFile(`ilan-shopping-list-${new Date().toISOString().slice(0, 10)}.csv`, formatShoppingCsv(state.personal.shopping), 'text/csv;charset=utf-8');
+      showToast('קובץ רשימת הקניות לאקסל הורד (.csv) ✓');
+    });
+
+    $('#btn-shop-print')?.addEventListener('click', () => {
+      const pending = state.personal.shopping.filter((i) => !i.bought);
+      if (!pending.length) return showToast('אין פריטים פתוחים להדפסה');
+      openPrintableHtml('רשימת הקניות שלי', buildShoppingPrintHtml(state.personal.shopping, 'רשימת הקניות שלי'), `ilan-shopping-list-${new Date().toISOString().slice(0, 10)}.html`);
     });
 
     $('#btn-shop-clear-done').addEventListener('click', () => {

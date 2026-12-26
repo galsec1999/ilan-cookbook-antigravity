@@ -672,3 +672,335 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (min-width: 1200px) {
   .recipes-grid { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ==========================================================================
+   v3.0.0 — Accessibility, Card Video/Meal Actions, Meal Planner & Exports
+   ========================================================================== */
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.desktop-nav { gap: 4px; }
+.desktop-nav .nav-link { white-space: nowrap; padding: 7px 10px; font-size: 0.9rem; }
+.brand-text { min-width: 0; }
+.brand-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 440px) {
+  .brand-sub { font-size: 0.67rem; max-width: 148px; }
+}
+
+/* Card Bottom Action Bar: 1-Tap Watch Video + Add to Meal (min 42px touch targets) */
+.card-action-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 0 14px 14px;
+  margin-top: auto;
+}
+.card-act-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  text-align: center;
+  line-height: 1.2;
+}
+.card-act-btn:active { transform: scale(0.97); }
+.card-act-video {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border: 1.5px solid #FECACA;
+}
+.card-act-video:hover {
+  background: #FEE2E2;
+  border-color: #DC2626;
+}
+.card-act-meal {
+  background: #FFF7ED;
+  color: var(--primary-dark);
+  border: 1.5px solid #FDBA74;
+}
+.card-act-meal:hover {
+  background: #FFEDD5;
+  border-color: var(--primary);
+}
+.card-act-meal.in-meal {
+  background: #ECFDF5;
+  color: #065F46;
+  border-color: #6EE7B7;
+}
+
+/* Video Preview Frame inside Recipe Detail */
+.video-preview-wrap {
+  position: relative;
+  width: 210px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  flex-shrink: 0;
+  display: block;
+  background: #111;
+}
+.video-preview-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.18);
+  display: block;
+}
+.video-preview-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 30, 0.32);
+  color: #fff;
+  font-size: 2rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+  transition: background 0.15s ease;
+}
+.video-preview-wrap:hover .video-preview-play {
+  background: rgba(185, 28, 28, 0.55);
+}
+
+/* Cooking Mode Direct Video & Read-Aloud */
+.btn-video-cm {
+  background: #DC2626 !important;
+  color: #fff !important;
+  border: 1px solid #F87171 !important;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.btn-video-cm:hover { background: #B91C1C !important; }
+.btn-speaking {
+  background: #FEF3C7 !important;
+  color: #92400E !important;
+  border-color: #F59E0B !important;
+}
+
+/* WhatsApp & Export Toolbars */
+.export-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.btn-wa {
+  background: #15803D;
+  color: #fff;
+  border: 1.5px solid #166534;
+}
+.btn-wa:hover { background: #166534; }
+.aisle-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+.aisle-toggle-label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+/* Supermarket Aisle Grouping */
+.aisle-group {
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.aisle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+.aisle-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: var(--ink-muted);
+}
+.aisle-group .shopping-list {
+  padding: 6px 10px;
+}
+
+/* Meal Planner View */
+.meal-top-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+.meal-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.meal-name-input {
+  flex: 1;
+  min-width: 220px;
+  padding: 12px 14px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+}
+.meal-name-input:focus { border-color: var(--primary); outline: none; }
+.meal-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+.meal-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.meal-panel h3 {
+  margin: 0 0 12px;
+  font-size: 1.18rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.meal-dish-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  margin-bottom: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.meal-dish-thumb {
+  width: 84px;
+  height: 66px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+.meal-dish-info {
+  flex: 1;
+  min-width: 190px;
+}
+.meal-dish-title {
+  font-weight: 800;
+  font-size: 1.02rem;
+  margin: 0 0 4px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.meal-dish-title:hover { color: var(--primary); text-decoration: underline; }
+.meal-dish-meta {
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+.scale-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.scale-btn {
+  min-width: 42px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  color: var(--ink);
+}
+.scale-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary-dark);
+}
+.meal-dish-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.meal-ing-preview-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 12px 10px;
+}
+.meal-ing-preview-list li {
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.94rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.meal-ing-preview-list li:last-child { border-bottom: none; }
+.meal-ing-from {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+@media (min-width: 960px) {
+  .meal-layout {
+    grid-template-columns: 1.05fr 1fr;
+    align-items: start;
+  }
+}
+
+@media print {
+  .app-header, .mobile-bottom-nav, .app-footer, .export-bar, .shopping-add-form,
+  .detail-top-bar, .toast, .modal-backdrop, .update-banner { display: none !important; }
+  body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+  .meal-panel, .shopping-box, .detail-card { box-shadow: none !important; border: 1px solid #999 !important; }
+}
+
