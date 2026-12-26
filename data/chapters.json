@@ -4,426 +4,440 @@
     "title": "ארוחת בוקר",
     "group": "זמני ארוחה ומהירות",
     "icon": "☀️",
-    "count": 44
+    "count": 71
   },
   {
     "id": "ch-lunch",
     "title": "ארוחת צהריים",
     "group": "זמני ארוחה ומהירות",
     "icon": "🍽️",
-    "count": 87
+    "count": 122
   },
   {
     "id": "ch-dinner",
     "title": "ארוחת ערב",
     "group": "זמני ארוחה ומהירות",
     "icon": "🌙",
-    "count": 246
+    "count": 376
   },
   {
     "id": "ch-night",
     "title": "ארוחת לילה ונשנוש",
     "group": "זמני ארוחה ומהירות",
     "icon": "✨",
-    "count": 38
+    "count": 60
   },
   {
     "id": "ch-quick",
     "title": "הכנה מהירה (עד 20 דק׳)",
     "group": "זמני ארוחה ומהירות",
     "icon": "⚡",
-    "count": 191
+    "count": 380
   },
   {
     "id": "ch-one-pot",
     "title": "סיר אחד",
     "group": "זמני ארוחה ומהירות",
     "icon": "🍲",
-    "count": 80
+    "count": 129
   },
   {
     "id": "ch-slow",
     "title": "בישול איטי וארוך",
     "group": "זמני ארוחה ומהירות",
     "icon": "⏳",
-    "count": 11
+    "count": 41
   },
   {
     "id": "ch-fish",
     "title": "דגים ופירות ים",
     "group": "לפי מרכיב עיקרי",
     "icon": "🐟",
-    "count": 34
+    "count": 71
   },
   {
     "id": "ch-meat",
     "title": "בשר ובקר",
     "group": "לפי מרכיב עיקרי",
     "icon": "🥩",
-    "count": 45
+    "count": 133
   },
   {
     "id": "ch-chicken",
     "title": "עוף והודו",
     "group": "לפי מרכיב עיקרי",
     "icon": "🍗",
-    "count": 97
+    "count": 218
   },
   {
     "id": "ch-veg",
     "title": "ירקות, צמחוני וטבעוני",
     "group": "לפי מרכיב עיקרי",
     "icon": "🥬",
-    "count": 190
+    "count": 412
   },
   {
     "id": "ch-legumes",
     "title": "קטניות ודגנים",
     "group": "לפי מרכיב עיקרי",
     "icon": "🫘",
-    "count": 35
+    "count": 85
   },
   {
     "id": "ch-eggs",
     "title": "ביצים ומחבת",
     "group": "לפי מרכיב עיקרי",
     "icon": "🍳",
-    "count": 29
+    "count": 66
   },
   {
     "id": "ch-rice-noodles",
     "title": "אורז ואטריות",
     "group": "לפי מרכיב עיקרי",
     "icon": "🍜",
-    "count": 53
+    "count": 118
   },
   {
     "id": "ch-pasta",
     "title": "פסטה וניוקי",
     "group": "לפי מרכיב עיקרי",
     "icon": "🍝",
-    "count": 10
+    "count": 20
   },
   {
     "id": "ch-soups",
     "title": "מרקים",
     "group": "סוגי מנות",
     "icon": "🥣",
-    "count": 45
+    "count": 96
   },
   {
     "id": "ch-salads",
     "title": "סלטים",
     "group": "סוגי מנות",
     "icon": "🥗",
-    "count": 39
+    "count": 77
   },
   {
     "id": "ch-spreads",
     "title": "ממרחים ומטבלים",
     "group": "סוגי מנות",
     "icon": "🫓",
-    "count": 15
+    "count": 43
   },
   {
     "id": "ch-sides",
     "title": "תוספות",
     "group": "סוגי מנות",
     "icon": "🥔",
-    "count": 70
+    "count": 110
   },
   {
     "id": "ch-stews",
     "title": "תבשילים וקדירות",
     "group": "סוגי מנות",
     "icon": "🫕",
-    "count": 27
+    "count": 99
   },
   {
     "id": "ch-stuffed",
     "title": "ממולאים",
     "group": "סוגי מנות",
     "icon": "🫑",
-    "count": 5
+    "count": 12
   },
   {
     "id": "ch-meatballs",
     "title": "קציצות",
     "group": "סוגי מנות",
     "icon": "🧆",
-    "count": 12
+    "count": 23
   },
   {
     "id": "ch-schnitzel",
     "title": "שניצל ופריכים",
     "group": "סוגי מנות",
     "icon": "🍤",
-    "count": 5
+    "count": 19
   },
   {
     "id": "ch-grill",
     "title": "שיפודים וגריל",
     "group": "סוגי מנות",
     "icon": "🔥",
-    "count": 9
+    "count": 23
   },
   {
     "id": "ch-breads",
     "title": "לחמים ופיתות",
     "group": "סוגי מנות",
     "icon": "🍞",
-    "count": 18
+    "count": 41
   },
   {
     "id": "ch-pastries",
     "title": "פשטידות, בורקס ומאפים",
     "group": "סוגי מנות",
     "icon": "🥧",
-    "count": 15
+    "count": 34
   },
   {
     "id": "ch-sauces",
     "title": "רטבים וצירים",
     "group": "סוגי מנות",
     "icon": "🫙",
-    "count": 4
+    "count": 21
   },
   {
     "id": "ch-pickles",
     "title": "כבושים וחמוצים",
     "group": "סוגי מנות",
     "icon": "🥒",
-    "count": 2
+    "count": 5
   },
   {
     "id": "ch-desserts",
     "title": "קינוחים ועוגות",
     "group": "סוגי מנות",
     "icon": "🍰",
-    "count": 31
+    "count": 59
   },
   {
     "id": "ch-drinks",
     "title": "שתייה וחליטות",
     "group": "סוגי מנות",
     "icon": "🍵",
-    "count": 5
+    "count": 13
   },
   {
     "id": "ch-airfryer",
     "title": "אייר־פרייר",
     "group": "מכשירי מטבח",
     "icon": "💨",
-    "count": 68
+    "count": 139
   },
   {
     "id": "ch-induction",
     "title": "אינדוקציה וכיריים",
     "group": "מכשירי מטבח",
     "icon": "🎛️",
-    "count": 74
+    "count": 208
   },
   {
     "id": "ch-oven",
     "title": "תנור ואפייה",
     "group": "מכשירי מטבח",
     "icon": "♨️",
-    "count": 66
+    "count": 123
   },
   {
     "id": "ch-wok",
     "title": "ווק והקפצה",
     "group": "מכשירי מטבח",
     "icon": "🥘",
-    "count": 43
+    "count": 93
   },
   {
     "id": "ch-jp-classic",
     "title": "מטבח יפני קלאסי",
     "group": "יפן וסין",
     "icon": "🇯🇵",
-    "count": 38
+    "count": 77
   },
   {
     "id": "ch-jp-ramen",
     "title": "ראמן ומרקים יפניים",
     "group": "יפן וסין",
     "icon": "🍜",
-    "count": 8
+    "count": 16
   },
   {
     "id": "ch-jp-donburi",
     "title": "דונבורי וקערות אורז",
     "group": "יפן וסין",
     "icon": "🍚",
-    "count": 5
+    "count": 12
   },
   {
     "id": "ch-jp-sushi",
     "title": "סושי ואוניגירי",
     "group": "יפן וסין",
     "icon": "🍙",
-    "count": 5
+    "count": 12
   },
   {
     "id": "ch-cn-wok",
     "title": "מוקפצים סיניים",
     "group": "יפן וסין",
     "icon": "🇨🇳",
-    "count": 35
+    "count": 54
   },
   {
     "id": "ch-cn-sichuan",
     "title": "מטבח סצ׳ואן חריף",
     "group": "יפן וסין",
     "icon": "🌶️",
-    "count": 18
+    "count": 47
   },
   {
     "id": "ch-cn-cantonese",
     "title": "מטבח קנטונזי",
     "group": "יפן וסין",
     "icon": "🥢",
-    "count": 39
+    "count": 74
   },
   {
     "id": "ch-cn-dimsum",
     "title": "דים סאם וכיסונים",
     "group": "יפן וסין",
     "icon": "🥟",
-    "count": 9
+    "count": 18
   },
   {
     "id": "ch-il-moroccan",
     "title": "מטבח מרוקאי",
     "group": "ישראלי ועדות",
     "icon": "🇮🇱",
-    "count": 23
+    "count": 42
   },
   {
     "id": "ch-il-yemenite",
     "title": "מטבח תימני",
     "group": "ישראלי ועדות",
     "icon": "🫕",
-    "count": 12
+    "count": 26
   },
   {
     "id": "ch-il-iraqi",
     "title": "מטבח עיראקי",
     "group": "ישראלי ועדות",
     "icon": "🍲",
-    "count": 13
+    "count": 27
   },
   {
     "id": "ch-il-persian",
     "title": "מטבח פרסי",
     "group": "ישראלי ועדות",
     "icon": "🌿",
-    "count": 10
+    "count": 22
   },
   {
     "id": "ch-il-kurdish",
     "title": "כורדי ובוכרי",
     "group": "ישראלי ועדות",
     "icon": "🍚",
-    "count": 6
+    "count": 15
   },
   {
     "id": "ch-il-georgian",
     "title": "מטבח גאורגי",
     "group": "ישראלי ועדות",
     "icon": "🧀",
-    "count": 6
+    "count": 18
   },
   {
     "id": "ch-il-tunisian",
     "title": "תוניסאי וטריפוליטאי",
     "group": "ישראלי ועדות",
     "icon": "🌶️",
-    "count": 13
+    "count": 29
   },
   {
     "id": "ch-il-ashkenazi",
     "title": "אשכנזי ומזרח אירופאי",
     "group": "ישראלי ועדות",
     "icon": "🥣",
-    "count": 15
+    "count": 24
   },
   {
     "id": "ch-il-balkan",
     "title": "בלקני וספרדי",
     "group": "ישראלי ועדות",
     "icon": "🥐",
-    "count": 11
+    "count": 21
   },
   {
     "id": "ch-il-jerusalem",
     "title": "ירושלמי, גלילי ודרוזי",
     "group": "ישראלי ועדות",
     "icon": "🫒",
-    "count": 31
+    "count": 59
   },
   {
     "id": "ch-shabbat",
     "title": "שולחן שבת וחמין",
     "group": "שבת, חגים ועולם",
     "icon": "🕯️",
-    "count": 78
+    "count": 151
   },
   {
     "id": "ch-holidays",
     "title": "חגי ישראל",
     "group": "שבת, חגים ועולם",
     "icon": "🍯",
-    "count": 21
+    "count": 44
   },
   {
     "id": "ch-wd-italian",
     "title": "איטלקי",
     "group": "שבת, חגים ועולם",
     "icon": "🇮🇹",
-    "count": 18
+    "count": 36
   },
   {
     "id": "ch-wd-greek",
     "title": "יווני, טורקי וים תיכוני",
     "group": "שבת, חגים ועולם",
     "icon": "🇬🇷",
-    "count": 10
+    "count": 29
   },
   {
     "id": "ch-wd-french",
     "title": "צרפתי וספרדי",
     "group": "שבת, חגים ועולם",
     "icon": "🇫🇷",
-    "count": 14
+    "count": 19
   },
   {
     "id": "ch-wd-thai",
     "title": "תאילנדי ווייטנאמי",
     "group": "שבת, חגים ועולם",
     "icon": "🇹🇭",
-    "count": 11
+    "count": 33
   },
   {
     "id": "ch-wd-korean",
     "title": "קוריאני",
     "group": "שבת, חגים ועולם",
     "icon": "🇰🇷",
-    "count": 11
+    "count": 25
   },
   {
     "id": "ch-wd-indian",
     "title": "הודי",
     "group": "שבת, חגים ועולם",
     "icon": "🇮🇳",
-    "count": 14
+    "count": 130
   },
   {
     "id": "ch-wd-mexican",
     "title": "מקסיקני ואמריקאי",
     "group": "שבת, חגים ועולם",
     "icon": "🇲🇽",
-    "count": 18
+    "count": 49
+  },
+  {
+    "id": "ch-wd-indian-spicy",
+    "title": "הודי חריף ואזורי",
+    "group": "שבת, חגים ועולם",
+    "icon": "🌶️",
+    "count": 101
+  },
+  {
+    "id": "ch-spicy-world",
+    "title": "חריף מכל העדות והעולם",
+    "group": "זמני ארוחה ומהירות",
+    "icon": "🔥",
+    "count": 399
   }
 ]

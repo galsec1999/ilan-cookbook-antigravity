@@ -12,8 +12,37 @@
     japanese: 'יפני',
     chinese: 'סיני',
     israeli: 'ישראלי ועדות',
+    indian: 'הודי וחריף',
     world: 'מטבחים בעולם',
   };
+
+  const SPICE_META = {
+    0: { label: 'עדין (ללא חריפות)', short: '', tagClass: '' },
+    1: { label: 'פיקנטי עדין', short: '🌶️ פיקנטי', tagClass: 'card-tag-spice-1' },
+    2: { label: 'חריף', short: '🌶️🌶️ חריף', tagClass: 'card-tag-spice-2' },
+    3: { label: 'חריף אש', short: '🔥 חריף אש', tagClass: 'card-tag-spice-3' },
+  };
+
+  function getRecipeDisplayVisual(r) {
+    const fallbackImg = r.image || './assets/images/stew-pot.webp';
+    const hasYtThumb = Boolean(r.video && r.video.verified && r.video.thumb && !r.isLocal);
+    if (hasYtThumb) {
+      return {
+        src: r.video.thumb,
+        fallback: fallbackImg,
+        isVideoThumb: true,
+        badgeText: `תמונה מהסרטון · ${r.video.creator || 'YouTube'}`,
+        alt: `תמונת תצוגה מתוך הסרטון של ${r.video.creator || 'YouTube'} — ${r.title}`,
+      };
+    }
+    return {
+      src: fallbackImg,
+      fallback: './assets/images/stew-pot.webp',
+      isVideoThumb: false,
+      badgeText: r.imageKind || 'איור מנה להמחשה',
+      alt: r.imageAlt || r.title,
+    };
+  }
 
   // --- Application State ---
   const state = {
@@ -36,6 +65,8 @@
     activeCuisine: 'all',
     searchQuery: '',
     selectedChapter: '',
+    spiceFilter: 'all',
+    sortBy: 'default',
     quickFilters: new Set(),
     visibleCount: PAGE_SIZE,
     activeGuideId: 'guide-pantry',
@@ -296,10 +327,12 @@
     showToast(`גודל טקסט: ${Math.round(state.personal.fontScale * 100)}%`);
   }
 
-  // --- Filtering Across Entire Cookbook (Item 18) ---
+  // --- Filtering & Sorting Across Entire 1,001-Recipe Cookbook ---
   function getFilteredRecipes() {
     const q = state.searchQuery.trim().toLowerCase();
-    return getAllRecipes().filter((r) => {
+    const list = getAllRecipes().filter((r) => {
+      const spice = Number(r.spiceLevel || 0);
+
       if (state.activeCuisine === 'custom') {
         if (!r.isLocal) return false;
       } else if (state.activeCuisine !== 'all') {
@@ -310,6 +343,14 @@
         return false;
       }
 
+      // Dedicated Spice Level Filter
+      if (state.spiceFilter === '0' && spice !== 0) return false;
+      if (state.spiceFilter === '1+' && spice < 1) return false;
+      if (state.spiceFilter === '2+' && spice < 2) return false;
+      if (state.spiceFilter === '3' && spice < 3) return false;
+
+      if (state.quickFilters.has('spicy') && spice < 2) return false;
+      if (state.quickFilters.has('fiery') && spice < 3) return false;
       if (state.quickFilters.has('quick') && (r.prepMin + r.cookMin) > 20) return false;
       if (state.quickFilters.has('airfryer') && !(r.chapters || []).includes('ch-airfryer')) return false;
       if (state.quickFilters.has('onepot') && !(r.chapters || []).includes('ch-one-pot')) return false;
@@ -323,6 +364,9 @@
           r.subtitle,
           r.subCuisine,
           CUISINE_LABELS[r.cuisine] || '',
+          r.spiceLabel || (SPICE_META[spice]?.label || ''),
+          spice >= 2 ? 'חריף חריפה חריפים' : '',
+          spice >= 3 ? 'חריף אש לוהט' : '',
           r.equipment || '',
           ...(r.ingredients || []).flatMap((g) => g.items || []),
           ...(r.chapters || []).map((cid) => state.chapterMap.get(cid)?.title || ''),
@@ -334,6 +378,21 @@
       }
       return true;
     });
+
+    // Dedicated Sorting (Spice Desc/Asc, Video First, Fastest, Alphabetical)
+    if (state.sortBy === 'spice-desc') {
+      list.sort((a, b) => (Number(b.spiceLevel || 0) - Number(a.spiceLevel || 0)) || ((b.video?.verified ? 1 : 0) - (a.video?.verified ? 1 : 0)));
+    } else if (state.sortBy === 'spice-asc') {
+      list.sort((a, b) => Number(a.spiceLevel || 0) - Number(b.spiceLevel || 0));
+    } else if (state.sortBy === 'video-first') {
+      list.sort((a, b) => ((b.video?.verified ? 1 : 0) - (a.video?.verified ? 1 : 0)) || (Number(b.spiceLevel || 0) - Number(a.spiceLevel || 0)));
+    } else if (state.sortBy === 'time-asc') {
+      list.sort((a, b) => ((a.prepMin || 0) + (a.cookMin || 0)) - ((b.prepMin || 0) + (b.cookMin || 0)));
+    } else if (state.sortBy === 'title-asc') {
+      list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'he'));
+    }
+
+    return list;
   }
 
   // --- Rendering: Counts & Badges ---
@@ -342,7 +401,7 @@
     const baseCount = state.baseRecipes.length;
     const pubCount = state.publicAdditions.length;
     const customCount = state.customRecipes.length;
-    const counts = { japanese: 0, chinese: 0, israeli: 0, world: 0 };
+    const counts = { japanese: 0, chinese: 0, israeli: 0, indian: 0, world: 0 };
     for (const r of [...state.baseRecipes, ...state.publicAdditions, ...state.customRecipes]) {
       if (counts[r.cuisine] !== undefined) counts[r.cuisine] += 1;
     }
@@ -351,6 +410,7 @@
     $('#cnt-japanese').textContent = counts.japanese;
     $('#cnt-chinese').textContent = counts.chinese;
     $('#cnt-israeli').textContent = counts.israeli;
+    if ($('#cnt-indian')) $('#cnt-indian').textContent = counts.indian;
     $('#cnt-world').textContent = counts.world;
     $('#cnt-custom').textContent = customCount;
     $('#header-count-sub').textContent = `${baseCount + pubCount}${customCount ? ` + ${customCount} אישיים` : ''} מתכונים · ${state.chapters.length} פרקים`;
@@ -372,20 +432,24 @@
     const hasVideo = r.video && r.video.verified && r.video.url;
     const timeText = r.totalMin > 0 ? `${r.totalMin} דק׳` : `${(r.prepMin || 0) + (r.cookMin || 0)} דק׳`;
     const kcal = r.nutrition && r.nutrition.kcal ? `${r.nutrition.kcal} קל׳` : 'קלוריות: לא ידוע';
+    const spice = Number(r.spiceLevel || 0);
+    const spiceMeta = SPICE_META[spice] || SPICE_META[0];
+    const vis = getRecipeDisplayVisual(r);
 
     return `
       <article class="recipe-card" data-recipe-id="${esc(r.id)}">
         <div class="card-media" data-open-recipe="${esc(r.id)}">
-          <img src="${esc(r.image || './assets/images/israeli-table.webp')}" alt="${esc(r.imageAlt || r.title)}" loading="lazy" width="480" height="360">
+          <img src="${esc(vis.src)}" class="${vis.isVideoThumb ? 'yt-thumb-crop' : ''}" data-fallback="${esc(vis.fallback)}" onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){this.onerror=null;this.classList.remove('yt-thumb-crop');this.src=this.dataset.fallback;}" alt="${esc(vis.alt)}" loading="lazy" width="480" height="360">
           <div class="card-badge-row">
-            <div>
+            <div class="card-badge-stack">
               ${r.isLocal ? '<span class="card-tag card-tag-custom">מתכון אישי</span>' : ''}
-              ${hasVideo ? '<span class="card-tag card-tag-video">▶ סרטון מאומת</span>' : ''}
+              ${spice >= 1 ? `<span class="card-tag ${spiceMeta.tagClass}">${esc(spiceMeta.short)}</span>` : ''}
+              ${hasVideo ? '<span class="card-tag card-tag-video">▶ סרטון</span>' : ''}
               ${r.isSignature ? '<span class="card-tag">★ פתיחת הספר</span>' : ''}
             </div>
             <button type="button" class="card-fav-btn" data-toggle-fav="${esc(r.id)}" aria-label="${isFav ? 'הסר מהמועדפים' : 'שמור במועדפים'}" title="${isFav ? 'הסר מהמועדפים' : 'שמור במועדפים'}">${isFav ? '❤️' : '🤍'}</button>
           </div>
-          <span class="card-illus-note">${esc(r.imageKind || 'איור להמחשה')}</span>
+          <span class="card-illus-note ${vis.isVideoThumb ? 'is-video-thumb' : ''}">${esc(vis.badgeText)}</span>
         </div>
         <div class="card-body" data-open-recipe="${esc(r.id)}">
           <div class="card-cuisine">${esc(CUISINE_LABELS[r.cuisine] || r.cuisine)} · ${esc(r.subCuisine || '')}</div>
@@ -407,8 +471,15 @@
     const slice = filtered.slice(0, state.visibleCount);
     const grid = $('#recipes-grid');
 
-    // Hide signature hero when actively filtering/searching so results are immediately visible
-    const isFiltering = Boolean(state.searchQuery.trim() || state.selectedChapter || state.quickFilters.size > 0 || state.activeCuisine !== 'all');
+    // Hide signature hero when actively filtering/searching/sorting so results are immediately visible
+    const isFiltering = Boolean(
+      state.searchQuery.trim()
+      || state.selectedChapter
+      || state.spiceFilter !== 'all'
+      || state.sortBy !== 'default'
+      || state.quickFilters.size > 0
+      || state.activeCuisine !== 'all'
+    );
     $('#hero-kaito').classList.toggle('hidden', isFiltering);
 
     if (slice.length === 0) {
@@ -531,6 +602,10 @@
     const hasVerifiedVideo = r.video && r.video.verified && r.video.url;
     const videoQrPath = hasVerifiedVideo && !r.isLocal ? `./assets/qr/video-${r.id}.svg` : null;
     const videoQrInline = hasVerifiedVideo && !videoQrPath ? generateQrSvgString(r.video.url) : '';
+    const vis = getRecipeDisplayVisual(r);
+    const spice = Number(r.spiceLevel || 0);
+    const spiceMeta = SPICE_META[spice] || SPICE_META[0];
+    const spiceLabel = r.spiceLabel || spiceMeta.label;
 
     const detailEl = $('#view-detail');
     detailEl.innerHTML = `
@@ -550,11 +625,14 @@
 
       <article class="detail-hero">
         <div class="detail-media">
-          <img src="${esc(r.image || './assets/images/israeli-table.webp')}" alt="${esc(r.imageAlt || r.title)}">
-          <span class="media-badge">${esc(r.imageKind || 'איור להמחשה')} · ${esc(r.imageCredit || 'המטבח של אילן')}</span>
+          <img src="${esc(vis.src)}" class="${vis.isVideoThumb ? 'yt-thumb-crop' : ''}" data-fallback="${esc(vis.fallback)}" onerror="if(this.dataset.fallback && this.src !== this.dataset.fallback){this.onerror=null;this.classList.remove('yt-thumb-crop');this.src=this.dataset.fallback;}" alt="${esc(vis.alt)}">
+          <span class="media-badge">${esc(vis.badgeText)}${!vis.isVideoThumb ? ` · ${esc(r.imageCredit || 'המטבח של אילן')}` : ''}</span>
         </div>
         <div class="detail-header-body">
-          <div class="card-cuisine">${esc(CUISINE_LABELS[r.cuisine] || r.cuisine)} · ${esc(r.subCuisine || '')}${r.isLocal ? ' · מתכון אישי (נשמר במכשיר)' : ''}</div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:4px;">
+            <span class="card-cuisine" style="margin:0;">${esc(CUISINE_LABELS[r.cuisine] || r.cuisine)} · ${esc(r.subCuisine || '')}${r.isLocal ? ' · מתכון אישי (נשמר במכשיר)' : ''}</span>
+            <span class="spice-pill-inline level-${spice}">${spice >= 3 ? '🔥' : (spice >= 1 ? '🌶️' : '❄️')} ${esc(spiceLabel)}</span>
+          </div>
           <h1>${esc(r.title)}</h1>
           <p class="hero-story">${esc(r.subtitle || '')}</p>
           <div class="detail-stats">
@@ -564,6 +642,12 @@
             <div class="stat-box"><span class="stat-label">המתנה / סה״כ</span><span class="stat-val">${r.restMin ? `${r.restMin} / ` : ''}${esc(r.totalMin || (r.prepMin + r.cookMin))} דק׳</span></div>
           </div>
           ${r.equipment ? `<p class="small-note"><strong>ציוד נדרש:</strong> ${esc(r.equipment)}</p>` : ''}
+          ${(r.spiceTip || r.servingPairing) ? `
+            <div class="spice-banner-box ${spice === 0 ? 'mild' : ''}">
+              ${r.spiceTip ? `<div style="margin-bottom:4px;"><strong>🌶️ שליטה ואיזון חריפות:</strong> ${esc(r.spiceTip)}</div>` : ''}
+              ${r.servingPairing ? `<div><strong>🍽️ המלצת הגשה:</strong> ${esc(r.servingPairing)}</div>` : ''}
+            </div>
+          ` : ''}
           <div class="tag-list">${chapChips}</div>
         </div>
       </article>
@@ -1023,18 +1107,19 @@
     const panel = $('#guides-content');
     if (state.activeGuideId === 'guide-report' && state.report) {
       const rep = state.report;
+      const cc = rep.cuisineCounts || {};
       panel.innerHTML = `
         <div class="guide-panel">
           <h3>📋 ${esc(rep.edition)}</h3>
           <p class="small-note">תאריך בדיקה ויצירה: ${esc(rep.generatedAt)}</p>
           <div class="detail-stats">
             <div class="stat-box"><span class="stat-label">מתכוני בסיס</span><span class="stat-val">${rep.totalRecipes}</span></div>
-            <div class="stat-box"><span class="stat-label">יפני / סיני</span><span class="stat-val">${rep.cuisineCounts.japanese} / ${rep.cuisineCounts.chinese}</span></div>
-            <div class="stat-box"><span class="stat-label">ישראלי ועדות / עולם</span><span class="stat-val">${rep.cuisineCounts.israeli} / ${rep.cuisineCounts.world}</span></div>
-            <div class="stat-box"><span class="stat-label">סרטונים מאומתים</span><span class="stat-val">${rep.verifiedVideoCount} מתוך ${rep.totalRecipes}</span></div>
+            <div class="stat-box"><span class="stat-label">ישראלי / הודי וחריף</span><span class="stat-val">${cc.israeli || 0} / ${cc.indian || 0}</span></div>
+            <div class="stat-box"><span class="stat-label">יפני / סיני / עולם</span><span class="stat-val">${cc.japanese || 0} / ${cc.chinese || 0} / ${cc.world || 0}</span></div>
+            <div class="stat-box"><span class="stat-label">חריפים / סרטונים</span><span class="stat-val">🌶️ ${rep.spicyTotal || 0} · ▶ ${rep.verifiedVideoCount || 0}</span></div>
           </div>
           <ul>
-            ${rep.transparencyNotes.map((n) => `<li>${esc(n)}</li>`).join('')}
+            ${(rep.transparencyNotes || []).map((n) => `<li>${esc(n)}</li>`).join('')}
           </ul>
         </div>
       `;
@@ -1049,7 +1134,7 @@
         <div class="guide-panel">
           <h3>${esc(g.icon)} ${esc(g.title)}</h3>
           <p>${esc(g.summary)}</p>
-          <input type="search" id="glossary-search" class="search-input" placeholder="חפש מונח במילון (למשל: דאשי, מיסו, חוויאג׳, אינדוקציה)...">
+          <input type="search" id="glossary-search" class="search-input" placeholder="חפש מונח במילון (למשל: דאשי, מיסו, וינדאלו, טדקה, חוויאג׳)...">
           <div id="glossary-grid" class="glossary-grid"></div>
         </div>
       `;
@@ -1146,6 +1231,7 @@
       $('#ed-title').value = existing.title || '';
       $('#ed-cuisine').value = existing.cuisine || 'israeli';
       $('#ed-subtitle').value = existing.subtitle || '';
+      if ($('#ed-spice')) $('#ed-spice').value = String(existing.spiceLevel || 0);
       $('#ed-chapter').value = existing.primaryChapter || state.chapters[0]?.id || '';
       $('#ed-servings').value = existing.servings || 4;
       $('#ed-prep').value = existing.prepMin || 10;
@@ -1164,6 +1250,7 @@
     } else {
       $('#editor-modal-title').textContent = 'הוספת מתכון חדש';
       $('#ed-id').value = '';
+      if ($('#ed-spice')) $('#ed-spice').value = '0';
     }
     $('#modal-recipe-editor').classList.remove('hidden');
   }
@@ -1196,6 +1283,7 @@
     const title = $('#ed-title').value.trim();
     const cuisine = $('#ed-cuisine').value;
     const subtitle = $('#ed-subtitle').value.trim() || 'מתכון אישי שנוסף במטבח של אילן';
+    const spiceLevel = Math.min(3, Math.max(0, Number($('#ed-spice')?.value || 0)));
     const chapter = $('#ed-chapter').value;
     const servings = Math.max(1, Number($('#ed-servings').value) || 4);
     const prepMin = Math.max(0, Number($('#ed-prep').value) || 0);
@@ -1215,6 +1303,8 @@
       subCuisine: 'מתכון אישי',
       primaryChapter: chapter,
       chapters: chapter ? [chapter] : [],
+      spiceLevel,
+      spiceLabel: SPICE_META[spiceLevel]?.label || 'עדין (ללא חריפות)',
       isLocal: true,
       updatedAt: Date.now(),
       servings,
@@ -1223,7 +1313,7 @@
       restMin: 0,
       totalMin: prepMin + cookMin,
       difficulty: 'אישי',
-      image: state.editingImageDataUrl || './assets/images/israeli-table.webp',
+      image: state.editingImageDataUrl || './assets/images/stew-pot.webp',
       imageAlt: `תמונה למתכון ${title}`,
       imageKind: state.editingImageDataUrl ? 'תמונה אישית' : 'איור להמחשה',
       imageCredit: state.editingImageDataUrl ? 'הועלה על ידי המשתמש' : 'המטבח של אילן',
@@ -1539,10 +1629,14 @@
     state.activeCuisine = 'all';
     state.searchQuery = '';
     state.selectedChapter = '';
+    state.spiceFilter = 'all';
+    state.sortBy = 'default';
     state.quickFilters.clear();
     state.visibleCount = PAGE_SIZE;
     $('#search-input').value = '';
     $('#chapter-select').value = '';
+    if ($('#spice-select')) $('#spice-select').value = 'all';
+    if ($('#sort-select')) $('#sort-select').value = 'default';
     $$('.chip-btn').forEach((b) => b.classList.remove('active'));
     syncCuisineButtons();
     renderRecipesGrid();
@@ -1590,7 +1684,7 @@
 
     const updateOnlineText = () => {
       if (!navigator.onLine) {
-        indicator.textContent = '📴 מצב ללא אינטרנט — כל המתכונים והאיורים זמינים (סרטונים חיצוניים דורשים רשת)';
+        indicator.textContent = '📴 מצב ללא אינטרנט — כל 1,001 המתכונים והאיורים זמינים (סרטונים חיצוניים דורשים רשת)';
         indicator.classList.add('ready');
       }
     };
@@ -1610,9 +1704,9 @@
       if (d.type === 'CACHE_PROGRESS') {
         indicator.textContent = `⏳ שומר ספר לשימוש ללא אינטרנט (${d.done}/${d.total})...`;
       } else if (d.type === 'CACHE_READY' || d.type === 'SW_ACTIVATED') {
-        indicator.textContent = '✓ הספר והאיורים נשמרו לשימוש ללא אינטרנט (סרטונים חיצוניים דורשים אינטרנט)';
+        indicator.textContent = '✓ הספר וכל 1,001 המתכונים נשמרו לשימוש ללא אינטרנט (סרטונים חיצוניים דורשים אינטרנט)';
         indicator.classList.add('ready');
-        if (settingsNote) settingsNote.textContent = `גרסת מטמון פעילה: ${d.version || 'v1.0.0'} — הספר מוכן לפתיחה ללא רשת.`;
+        if (settingsNote) settingsNote.textContent = `גרסת מטמון פעילה: ${d.version || 'v2.0.0'} — הספר מוכן לפתיחה ללא רשת.`;
       }
     });
 
@@ -1686,7 +1780,7 @@
       });
     });
 
-    // Search & Chapter filter
+    // Search, Chapter, Spice Filter & Sort
     let searchDebounce = null;
     $('#search-input').addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
@@ -1697,6 +1791,18 @@
 
     $('#chapter-select').addEventListener('change', (e) => {
       state.selectedChapter = e.target.value;
+      state.visibleCount = PAGE_SIZE;
+      renderRecipesGrid();
+    });
+
+    $('#spice-select')?.addEventListener('change', (e) => {
+      state.spiceFilter = e.target.value;
+      state.visibleCount = PAGE_SIZE;
+      renderRecipesGrid();
+    });
+
+    $('#sort-select')?.addEventListener('change', (e) => {
+      state.sortBy = e.target.value;
       state.visibleCount = PAGE_SIZE;
       renderRecipesGrid();
     });

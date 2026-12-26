@@ -1,4 +1,4 @@
-const SW_VERSION = 'ilan-cookbook-v1.0.0';
+const SW_VERSION = 'ilan-cookbook-v2.0.0';
 const CACHE_NAME = `ilan-cookbook-cache-${SW_VERSION}`;
 
 const CORE_ASSETS = [
@@ -16,10 +16,26 @@ const CORE_ASSETS = [
   './data/guides.json',
   './data/public-additions.json',
   './assets/images/hero-salmon-soup.webp',
-  './assets/images/japanese-feast.webp',
+  './assets/images/indian-spicy.webp',
+  './assets/images/dish-shakshuka.webp',
+  './assets/images/dish-ramen.webp',
+  './assets/images/dish-hummus-falafel.webp',
+  './assets/images/dish-sushi.webp',
+  './assets/images/dish-dumplings.webp',
+  './assets/images/dish-pasta.webp',
+  './assets/images/dish-tacos.webp',
+  './assets/images/dish-biryani.webp',
+  './assets/images/dish-dal-paneer.webp',
+  './assets/images/dish-kubbeh.webp',
+  './assets/images/dish-breads-burekas.webp',
+  './assets/images/dish-thai-curry.webp',
+  './assets/images/dish-korean-bibimbap.webp',
+  './assets/images/dish-kebab-skewers.webp',
+  './assets/images/dish-stuffed-veg.webp',
+  './assets/images/dish-miso-soup.webp',
+  './assets/images/dish-fried-rice.webp',
+  './assets/images/dish-drinks-chai.webp',
   './assets/images/chinese-wok.webp',
-  './assets/images/israeli-table.webp',
-  './assets/images/world-comfort.webp',
   './assets/images/stew-pot.webp',
   './assets/images/dessert-bakery.webp',
   './assets/images/fish-platter.webp',

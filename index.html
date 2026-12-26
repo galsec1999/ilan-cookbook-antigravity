@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>המטבח של אילן — ספר מתכונים ביתי (440 מתכונים)</title>
-  <meta name="description" content="המטבח של אילן: מהדורה עצמאית בעברית עם 440 מתכונים (יפני, סיני, ישראלי ועדות, ועולמי), 61 פרקים, מצב בישול, רשימת קניות, הוספת מתכונים ועבודה ללא אינטרנט.">
+  <title>המטבח של אילן — ספר מתכונים ביתי (1,001 מתכונים)</title>
+  <meta name="description" content="המטבח של אילן: מהדורה עצמאית בעברית עם 1,001 מתכונים (יפני, סיני, ישראלי ועדות, הודי וחריף, ועולמי), 63 פרקים, סינון ומיון חריפות, 123 סרטונים מאומתים, מצב בישול ועבודה ללא אינטרנט.">
   <meta name="theme-color" content="#B84A27">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -30,13 +30,13 @@
         <img src="./icon-192.png" alt="" class="brand-logo" width="40" height="40">
         <div class="brand-text">
           <span class="brand-title">המטבח של אילן</span>
-          <span class="brand-sub" id="header-count-sub">440 מתכונים · 61 פרקים</span>
+          <span class="brand-sub" id="header-count-sub">1,001 מתכונים · 63 פרקים</span>
         </div>
       </button>
 
       <nav class="desktop-nav" aria-label="ניווט ראשי">
         <button type="button" class="nav-link active" data-view="recipes">מתכונים</button>
-        <button type="button" class="nav-link" data-view="chapters">פרקים <span class="badge-pill">61</span></button>
+        <button type="button" class="nav-link" data-view="chapters">פרקים <span class="badge-pill">63</span></button>
         <button type="button" class="nav-link" data-view="favorites">אהובים <span class="badge-pill" id="fav-count-desktop">0</span></button>
         <button type="button" class="nav-link" data-view="shopping">קניות <span class="badge-pill" id="shop-count-desktop">0</span></button>
         <button type="button" class="nav-link" data-view="guides">מדריכים</button>
@@ -75,13 +75,13 @@
       <article class="hero-card" id="hero-kaito">
         <div class="hero-media">
           <img src="./assets/images/hero-salmon-soup.webp" alt="איור להמחשה של מרק סלמון יפני ובצל ירוק בקערת קרמיקה" width="960" height="540">
-          <span class="media-badge">איור להמחשה · מנת הפתיחה</span>
+          <span class="media-badge">איור מנה יחידה להמחשה · מנת הפתיחה</span>
         </div>
         <div class="hero-body">
-          <div class="hero-eyebrow">הסיפור שממנו התחיל הספר</div>
+          <div class="hero-eyebrow">הסיפור שממנו התחיל הספר · מהדורה 2.0 (1,001 מתכונים)</div>
           <h1>מרק סלמון יפני ובצל ירוק</h1>
           <p class="hero-story">
-            הכול התחיל מסרטון קצר של <strong>שף קאיטו</strong> שהצית את הרצון לאסוף במקום אחד נגיש, בעברית ובטלפון, את כל המתכונים שאנחנו באמת מבשלים בבית — מיפן וסין, דרך המטבח הישראלי ומטבחי העדות ועד קלאסיקות מהעולם. המתכון הפותח מנוסח כהתאמה ביתית ברורה, בלי לייחס לשף פרטים שלא נצפו במקור.
+            הכול התחיל מסרטון קצר של <strong>שף קאיטו</strong> שהצית את הרצון לאסוף במקום אחד נגיש, בעברית ובטלפון, את כל המתכונים שאנחנו באמת מבשלים בבית — מיפן וסין, דרך המטבח הישראלי ומטבחי העדות, המטבח ההודי החריף ועד קלאסיקות מהעולם. המתכון הפותח מנוסח כהתאמה ביתית ברורה, בלי לייחס לשף פרטים שלא נצפו במקור.
           </p>
           <div class="hero-cta-row">
             <button type="button" class="btn btn-primary btn-lg" id="btn-open-signature">למתכון המלא</button>
@@ -94,38 +94,60 @@
         </div>
       </article>
 
-      <!-- Cuisine Tabs (Exact 440 Split) -->
+      <!-- Cuisine Tabs (Exact 1,001 Split) -->
       <div class="cuisine-bar" role="tablist" aria-label="סינון לפי מטבח ראשי">
-        <button type="button" class="cuisine-pill active" data-cuisine="all" role="tab" aria-selected="true">הכול <span id="cnt-all">440</span></button>
-        <button type="button" class="cuisine-pill" data-cuisine="japanese" role="tab">יפני <span id="cnt-japanese">50</span></button>
-        <button type="button" class="cuisine-pill" data-cuisine="chinese" role="tab">סיני <span id="cnt-chinese">90</span></button>
-        <button type="button" class="cuisine-pill" data-cuisine="israeli" role="tab">ישראלי ועדות <span id="cnt-israeli">200</span></button>
-        <button type="button" class="cuisine-pill" data-cuisine="world" role="tab">עולם <span id="cnt-world">100</span></button>
+        <button type="button" class="cuisine-pill active" data-cuisine="all" role="tab" aria-selected="true">הכול <span id="cnt-all">1001</span></button>
+        <button type="button" class="cuisine-pill" data-cuisine="israeli" role="tab">ישראלי ועדות <span id="cnt-israeli">381</span></button>
+        <button type="button" class="cuisine-pill" data-cuisine="indian" role="tab">🌶️ הודי וחריף <span id="cnt-indian">130</span></button>
+        <button type="button" class="cuisine-pill" data-cuisine="chinese" role="tab">סיני <span id="cnt-chinese">185</span></button>
+        <button type="button" class="cuisine-pill" data-cuisine="japanese" role="tab">יפני <span id="cnt-japanese">110</span></button>
+        <button type="button" class="cuisine-pill" data-cuisine="world" role="tab">עולם <span id="cnt-world">195</span></button>
         <button type="button" class="cuisine-pill" data-cuisine="custom" role="tab">המתכונים שלי <span id="cnt-custom">0</span></button>
       </div>
 
-      <!-- Search & Filter Bar -->
-      <div class="filter-panel" aria-label="חיפוש וסינון מתכונים">
+      <!-- Search, Spice Filter & Sort Bar -->
+      <div class="filter-panel" aria-label="חיפוש, סינון ומיון מתכונים">
         <div class="search-row">
-          <label for="search-input" class="sr-only">חיפוש לפי שם מנה או מצרך</label>
-          <input type="search" id="search-input" class="search-input" placeholder="חפש לפי שם מנה, מצרך או עדה (למשל: סלמון, מיסו, חומוס, קובה, אייר־פרייר)..." autocomplete="off">
-          <label for="chapter-select" class="sr-only">סינון לפי פרק</label>
-          <select id="chapter-select" class="chapter-select">
-            <option value="">כל 61 הפרקים</option>
-          </select>
+          <label for="search-input" class="sr-only">חיפוש לפי שם מנה, מצרך, עדה או חריפות</label>
+          <input type="search" id="search-input" class="search-input" placeholder="חפש מנה, מצרך, עדה או חריפות (למשל: וינדאלו, חריימה, סחוג, צ׳יקן 65, סלמון, קובה)..." autocomplete="off">
           <button type="button" id="btn-reset-filters" class="btn btn-ghost">איפוס מסננים</button>
         </div>
+        <div class="filter-controls-row">
+          <label for="chapter-select" class="sr-only">סינון לפי פרק</label>
+          <select id="chapter-select" class="chapter-select">
+            <option value="">כל 63 הפרקים</option>
+          </select>
+          <label for="spice-select" class="sr-only">סינון לפי רמת חריפות</label>
+          <select id="spice-select" class="spice-select">
+            <option value="all">🌶️ כל רמות החריפות</option>
+            <option value="3">🔥 חריף אש בלבד (רמה 3)</option>
+            <option value="2+">🌶️🌶️ חריף ומעלה (רמות 2–3)</option>
+            <option value="1+">🌶️ פיקנטי ומעלה (רמות 1–3)</option>
+            <option value="0">❄️ עדין — ללא חריפות (רמה 0)</option>
+          </select>
+          <label for="sort-select" class="sr-only">מיון תוצאות</label>
+          <select id="sort-select" class="sort-select">
+            <option value="default">מיון: סדר הספר</option>
+            <option value="spice-desc">מיון: 🔥 מהכי חריף להכי עדין</option>
+            <option value="spice-asc">מיון: ❄️ מהכי עדין להכי חריף</option>
+            <option value="video-first">מיון: ▶ סרטון מאומת ותמונת וידאו קודם</option>
+            <option value="time-asc">מיון: ⚡ מהכי מהיר להכנה</option>
+            <option value="title-asc">מיון: א–ת לפי שם מנה</option>
+          </select>
+        </div>
         <div class="quick-chips" role="group" aria-label="מסננים מהירים">
+          <button type="button" class="chip-btn chip-btn-spicy" data-quick="spicy">🌶️ חריף</button>
+          <button type="button" class="chip-btn chip-btn-spicy" data-quick="fiery">🔥 חריף אש</button>
+          <button type="button" class="chip-btn" data-quick="video">▶ סרטון מאומת</button>
           <button type="button" class="chip-btn" data-quick="quick">⚡ עד 20 דק׳</button>
           <button type="button" class="chip-btn" data-quick="airfryer">💨 אייר־פרייר</button>
           <button type="button" class="chip-btn" data-quick="onepot">🍲 סיר אחד</button>
           <button type="button" class="chip-btn" data-quick="veg">🥬 צמחוני/ירקות</button>
           <button type="button" class="chip-btn" data-quick="fish">🐟 דגים</button>
-          <button type="button" class="chip-btn" data-quick="video">▶ סרטון מאומת</button>
         </div>
         <div class="results-meta">
           <span id="results-summary" aria-live="polite">מציג מתכונים...</span>
-          <span class="meta-hint">החיפוש והסינון פועלים תמיד על כל הספר (גם כשמוצגים 48 כרטיסים במסך).</span>
+          <span class="meta-hint">החיפוש, סינון החריפות והמיון פועלים תמיד על כל 1,001 המתכונים בספר.</span>
         </div>
       </div>
 
@@ -142,11 +164,11 @@
     <!-- RECIPE DETAIL VIEW -->
     <section id="view-detail" class="view-section hidden" aria-label="צפייה במתכון"></section>
 
-    <!-- CHAPTERS VIEW (All 61 Chapters) -->
-    <section id="view-chapters" class="view-section hidden" aria-label="כל 61 הפרקים">
+    <!-- CHAPTERS VIEW (All 63 Chapters) -->
+    <section id="view-chapters" class="view-section hidden" aria-label="כל 63 הפרקים">
       <div class="section-header">
-        <h2>כל 61 הפרקים בספר</h2>
-        <p>כל מתכון נספר פעם אחת במטבח הראשי שלו, ומשויך למספר פרקים באמצעות תגיות בלי לשכפל מתכונים.</p>
+        <h2>כל 63 הפרקים בספר</h2>
+        <p>כל מתכון נספר פעם אחת במטבח הראשי שלו, ומשויך למספר פרקים באמצעות תגיות (כולל פרקי חריף ייעודיים) בלי לשכפל מתכונים.</p>
       </div>
       <div id="chapters-container" class="chapters-groups"></div>
     </section>
@@ -251,16 +273,28 @@
               <span>מטבח ראשי</span>
               <select id="ed-cuisine">
                 <option value="israeli">ישראלי וממטבחי העדות</option>
+                <option value="indian">הודי וחריף</option>
                 <option value="japanese">יפני</option>
                 <option value="chinese">סיני</option>
                 <option value="world">מטבחים בעולם</option>
               </select>
             </label>
           </div>
-          <label class="field">
-            <span>תיאור קצר</span>
-            <input type="text" id="ed-subtitle" placeholder="משפט קצר המתאר את המנה">
-          </label>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>תיאור קצר</span>
+              <input type="text" id="ed-subtitle" placeholder="משפט קצר המתאר את המנה">
+            </label>
+            <label class="field">
+              <span>רמת חריפות</span>
+              <select id="ed-spice">
+                <option value="0">❄️ עדין (ללא חריפות)</option>
+                <option value="1">🌶️ פיקנטי עדין</option>
+                <option value="2">🌶️🌶️ חריף</option>
+                <option value="3">🔥 חריף אש</option>
+              </select>
+            </label>
+          </div>
           <div class="form-grid-4">
             <label class="field">
               <span>פרק ראשי</span>
@@ -380,7 +414,7 @@
                 </ol>
               </div>
             </div>
-            <p class="small-note">לאחר טעינה מלאה הספר וכל 440 המתכונים והאיורים זמינים גם ללא אינטרנט. קישורים לסרטונים חיצוניים דורשים חיבור רשת.</p>
+            <p class="small-note">לאחר טעינה מלאה הספר וכל 1,001 המתכונים ואיורי המנות זמינים גם ללא אינטרנט. קישורים ותמונות וידאו חיצוניות מ-YouTube דורשים חיבור רשת (ובאופליין מוצג אוטומטית איור המנה המקומי).</p>
           </section>
 
           <!-- Local Backup & Restore -->
@@ -412,7 +446,7 @@
               <div class="compare-box">
                 <strong>מופיע לכל הקוראים באתר הציבורי:</strong>
                 <ul>
-                  <li>440 מתכוני הבסיס, 61 הפרקים והמדריכים</li>
+                  <li>1,001 מתכוני הבסיס, 63 הפרקים, 123 הסרטונים המאומתים והמדריכים</li>
                   <li>מתכונים מאושרים שאילן ייצא ושילב ב-<code>data/public-additions.json</code> במאגר GitHub</li>
                 </ul>
               </div>
@@ -453,7 +487,7 @@
 
   <footer class="app-footer">
     <div class="footer-inner">
-      <div><strong>המטבח של אילן</strong> — מהדורה עצמאית בעברית · 440 מתכונים · 61 פרקים</div>
+      <div><strong>המטבח של אילן</strong> — מהדורה 2.0 בעברית · 1,001 מתכונים · 63 פרקים · 123 סרטונים מאומתים</div>
       <div class="footer-links">
         <a href="https://github.com/galsec1999/ilan-cookbook-antigravity" target="_blank" rel="noopener noreferrer">קוד המקור ב-GitHub</a>
         <span>·</span>
