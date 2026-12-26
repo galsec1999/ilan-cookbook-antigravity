@@ -1,0 +1,27 @@
+{
+  "name": "המטבח של אילן — ספר מתכונים ביתי",
+  "short_name": "המטבח של אילן",
+  "description": "ספר מתכונים עברי עצמאי עם 440 מתכונים (יפני, סיני, ישראלי וממטבחי העדות, ועולמי), 61 פרקים, מצב בישול, הוספת מתכונים ועבודה ללא אינטרנט.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF7F2",
+  "theme_color": "#B84A27",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

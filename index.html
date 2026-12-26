@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>המטבח של אילן — ספר מתכונים ביתי (440 מתכונים)</title>
+  <meta name="description" content="המטבח של אילן: מהדורה עצמאית בעברית עם 440 מתכונים (יפני, סיני, ישראלי ועדות, ועולמי), 61 פרקים, מצב בישול, רשימת קניות, הוספת מתכונים ועבודה ללא אינטרנט.">
+  <meta name="theme-color" content="#B84A27">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="המטבח של אילן">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">דלג לתוכן הראשי</a>
+
+  <!-- Update Available Banner -->
+  <div id="update-banner" class="update-banner hidden" role="status" aria-live="polite">
+    <span>גרסה חדשה של הספר זמינה (המתכונים האישיים, המועדפים וההערות שלך נשמרים).</span>
+    <button type="button" id="btn-apply-update" class="btn btn-sm btn-light">עדכן עכשיו</button>
+  </div>
+
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <button type="button" class="brand-btn" id="btn-brand-home" aria-label="חזרה לראש הספר המטבח של אילן">
+        <img src="./icon-192.png" alt="" class="brand-logo" width="40" height="40">
+        <div class="brand-text">
+          <span class="brand-title">המטבח של אילן</span>
+          <span class="brand-sub" id="header-count-sub">440 מתכונים · 61 פרקים</span>
+        </div>
+      </button>
+
+      <nav class="desktop-nav" aria-label="ניווט ראשי">
+        <button type="button" class="nav-link active" data-view="recipes">מתכונים</button>
+        <button type="button" class="nav-link" data-view="chapters">פרקים <span class="badge-pill">61</span></button>
+        <button type="button" class="nav-link" data-view="favorites">אהובים <span class="badge-pill" id="fav-count-desktop">0</span></button>
+        <button type="button" class="nav-link" data-view="shopping">קניות <span class="badge-pill" id="shop-count-desktop">0</span></button>
+        <button type="button" class="nav-link" data-view="guides">מדריכים</button>
+      </nav>
+
+      <div class="header-actions">
+        <div class="font-controls" role="group" aria-label="הגדלת טקסט">
+          <button type="button" id="btn-font-dec" class="icon-btn" title="הקטן טקסט" aria-label="הקטן טקסט">א-</button>
+          <button type="button" id="btn-font-reset" class="icon-btn" title="גודל רגיל" aria-label="גודל טקסט רגיל">א</button>
+          <button type="button" id="btn-font-inc" class="icon-btn" title="הגדל טקסט" aria-label="הגדל טקסט">א+</button>
+        </div>
+        <button type="button" id="btn-add-recipe-top" class="btn btn-primary btn-add-main">+ הוספת מתכון</button>
+        <button type="button" id="btn-share-book" class="icon-btn" title="שיתוף הספר" aria-label="שיתוף הספר">🔗</button>
+        <button type="button" id="btn-settings-modal" class="icon-btn" title="התקנה, גיבוי ופרסום" aria-label="התקנה, גיבוי ופרסום">⚙️</button>
+      </div>
+    </div>
+
+    <!-- Offline / PWA Status Strip -->
+    <div class="status-strip" id="offline-status-bar">
+      <div class="status-strip-inner">
+        <span id="offline-indicator" class="offline-pill">⏳ טוען ספר לשימוש ללא אינטרנט...</span>
+        <div class="status-actions">
+          <button type="button" id="btn-install-pwa" class="link-btn hidden">📲 התקן כאפליקציה</button>
+          <button type="button" id="btn-install-help" class="link-btn">הוראות התקנה לטלפון</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="main-container">
+
+    <!-- RECIPES VIEW (Default) -->
+    <section id="view-recipes" class="view-section">
+      <!-- Signature Opening Hero: Chef Kaito's Japanese Salmon & Green Onion Soup -->
+      <article class="hero-card" id="hero-kaito">
+        <div class="hero-media">
+          <img src="./assets/images/hero-salmon-soup.webp" alt="איור להמחשה של מרק סלמון יפני ובצל ירוק בקערת קרמיקה" width="960" height="540">
+          <span class="media-badge">איור להמחשה · מנת הפתיחה</span>
+        </div>
+        <div class="hero-body">
+          <div class="hero-eyebrow">הסיפור שממנו התחיל הספר</div>
+          <h1>מרק סלמון יפני ובצל ירוק</h1>
+          <p class="hero-story">
+            הכול התחיל מסרטון קצר של <strong>שף קאיטו</strong> שהצית את הרצון לאסוף במקום אחד נגיש, בעברית ובטלפון, את כל המתכונים שאנחנו באמת מבשלים בבית — מיפן וסין, דרך המטבח הישראלי ומטבחי העדות ועד קלאסיקות מהעולם. המתכון הפותח מנוסח כהתאמה ביתית ברורה, בלי לייחס לשף פרטים שלא נצפו במקור.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary btn-lg" id="btn-open-signature">למתכון המלא</button>
+            <a href="https://www.facebook.com/reel/1654800306332315" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-lg" id="btn-kaito-video">▶ לסרטון המקורי של שף קאיטו</a>
+            <button type="button" class="btn btn-ghost" id="btn-kaito-qr">QR לסרטון</button>
+          </div>
+          <p class="hero-footnote">
+            קישור חלופי: <a href="https://www.facebook.com/share/r/1Djow35q4m/" target="_blank" rel="noopener noreferrer">קישור שיתוף בפייסבוק</a> · לתשומת לבך: צפייה בסרטון דורשת אינטרנט ועשויה לדרוש התחברות לפייסבוק בחלק מהמכשירים.
+          </p>
+        </div>
+      </article>
+
+      <!-- Cuisine Tabs (Exact 440 Split) -->
+      <div class="cuisine-bar" role="tablist" aria-label="סינון לפי מטבח ראשי">
+        <button type="button" class="cuisine-pill active" data-cuisine="all" role="tab" aria-selected="true">הכול <span id="cnt-all">440</span></button>
+        <button type="button" class="cuisine-pill" data-cuisine="japanese" role="tab">יפני <span id="cnt-japanese">50</span></button>
+        <button type="button" class="cuisine-pill" data-cuisine="chinese" role="tab">סיני <span id="cnt-chinese">90</span></button>
+        <button type="button" class="cuisine-pill" data-cuisine="israeli" role="tab">ישראלי ועדות <span id="cnt-israeli">200</span></button>
+        <button type="button" class="cuisine-pill" data-cuisine="world" role="tab">עולם <span id="cnt-world">100</span></button>
+        <button type="button" class="cuisine-pill" data-cuisine="custom" role="tab">המתכונים שלי <span id="cnt-custom">0</span></button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="filter-panel" aria-label="חיפוש וסינון מתכונים">
+        <div class="search-row">
+          <label for="search-input" class="sr-only">חיפוש לפי שם מנה או מצרך</label>
+          <input type="search" id="search-input" class="search-input" placeholder="חפש לפי שם מנה, מצרך או עדה (למשל: סלמון, מיסו, חומוס, קובה, אייר־פרייר)..." autocomplete="off">
+          <label for="chapter-select" class="sr-only">סינון לפי פרק</label>
+          <select id="chapter-select" class="chapter-select">
+            <option value="">כל 61 הפרקים</option>
+          </select>
+          <button type="button" id="btn-reset-filters" class="btn btn-ghost">איפוס מסננים</button>
+        </div>
+        <div class="quick-chips" role="group" aria-label="מסננים מהירים">
+          <button type="button" class="chip-btn" data-quick="quick">⚡ עד 20 דק׳</button>
+          <button type="button" class="chip-btn" data-quick="airfryer">💨 אייר־פרייר</button>
+          <button type="button" class="chip-btn" data-quick="onepot">🍲 סיר אחד</button>
+          <button type="button" class="chip-btn" data-quick="veg">🥬 צמחוני/ירקות</button>
+          <button type="button" class="chip-btn" data-quick="fish">🐟 דגים</button>
+          <button type="button" class="chip-btn" data-quick="video">▶ סרטון מאומת</button>
+        </div>
+        <div class="results-meta">
+          <span id="results-summary" aria-live="polite">מציג מתכונים...</span>
+          <span class="meta-hint">החיפוש והסינון פועלים תמיד על כל הספר (גם כשמוצגים 48 כרטיסים במסך).</span>
+        </div>
+      </div>
+
+      <!-- Recipe Cards Grid -->
+      <div id="recipes-grid" class="recipes-grid" aria-live="polite"></div>
+
+      <!-- Pagination (48 cards per page) -->
+      <div id="pagination-wrap" class="pagination-wrap">
+        <button type="button" id="btn-load-more" class="btn btn-outline btn-lg hidden">הצג עוד 48 מתכונים</button>
+        <div id="pagination-info" class="pagination-info"></div>
+      </div>
+    </section>
+
+    <!-- RECIPE DETAIL VIEW -->
+    <section id="view-detail" class="view-section hidden" aria-label="צפייה במתכון"></section>
+
+    <!-- CHAPTERS VIEW (All 61 Chapters) -->
+    <section id="view-chapters" class="view-section hidden" aria-label="כל 61 הפרקים">
+      <div class="section-header">
+        <h2>כל 61 הפרקים בספר</h2>
+        <p>כל מתכון נספר פעם אחת במטבח הראשי שלו, ומשויך למספר פרקים באמצעות תגיות בלי לשכפל מתכונים.</p>
+      </div>
+      <div id="chapters-container" class="chapters-groups"></div>
+    </section>
+
+    <!-- FAVORITES VIEW -->
+    <section id="view-favorites" class="view-section hidden" aria-label="מתכונים אהובים">
+      <div class="section-header">
+        <h2>המועדפים והדירוגים האישיים שלי</h2>
+        <p>נשמר באופן פרטי במכשיר שלך בלבד ואינו נחשף בקישורי שיתוף ציבוריים.</p>
+      </div>
+      <div id="favorites-grid" class="recipes-grid"></div>
+    </section>
+
+    <!-- SHOPPING LIST VIEW -->
+    <section id="view-shopping" class="view-section hidden" aria-label="רשימת קניות">
+      <div class="section-header">
+        <h2>רשימת הקניות שלי</h2>
+        <p>הוסיפו מצרכים ישירות מתוך כל מתכון וסמנו פריטים שנקנו. נשמר רק במכשיר שלך.</p>
+      </div>
+      <div class="shopping-box">
+        <form id="shopping-add-form" class="shopping-add-form">
+          <label for="shopping-new-item" class="sr-only">הוסף פריט לרשימת הקניות</label>
+          <input type="text" id="shopping-new-item" placeholder="הוסף פריט ידנית (למשל: בצל ירוק, רוטב סויה יפני)..." required>
+          <button type="submit" class="btn btn-primary">הוסף</button>
+        </form>
+        <div class="shopping-toolbar">
+          <span id="shopping-summary">0 פריטים</span>
+          <div class="shopping-actions">
+            <button type="button" id="btn-shop-copy" class="btn btn-sm btn-outline">העתק רשימה</button>
+            <button type="button" id="btn-shop-clear-done" class="btn btn-sm btn-ghost">נקה שנקנו</button>
+            <button type="button" id="btn-shop-clear-all" class="btn btn-sm btn-danger-ghost">רוקן הכול</button>
+          </div>
+        </div>
+        <ul id="shopping-list-ul" class="shopping-list"></ul>
+      </div>
+    </section>
+
+    <!-- GUIDES & GLOSSARY VIEW -->
+    <section id="view-guides" class="view-section hidden" aria-label="מדריכי מטבח ומילון מונחים">
+      <div class="section-header">
+        <h2>מדריכים, המרות ומילון מונחי בישול</h2>
+        <p>מזווה בסיסי, חומרי גלם יפניים וסיניים, תחליפים זמינים בישראל, כלי מטבח, מידות, בטיחות מזון ודוח שקיפות.</p>
+      </div>
+      <div id="guides-nav" class="guides-tabs"></div>
+      <div id="guides-content" class="guides-content"></div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="ניווט מהיר לטלפון">
+    <button type="button" class="mnav-btn active" data-view="recipes"><span>📖</span><span>מתכונים</span></button>
+    <button type="button" class="mnav-btn" data-view="chapters"><span>🗂️</span><span>פרקים</span></button>
+    <button type="button" class="mnav-btn mnav-add" id="btn-add-recipe-mobile"><span>➕</span><span>הוסף</span></button>
+    <button type="button" class="mnav-btn" data-view="favorites"><span>❤️</span><span>אהובים</span></button>
+    <button type="button" class="mnav-btn" data-view="shopping"><span>🛒</span><span>קניות</span><em id="shop-badge-mob" class="mob-badge hidden">0</em></button>
+    <button type="button" class="mnav-btn" data-view="guides"><span>📚</span><span>מדריכים</span></button>
+  </nav>
+
+  <!-- Fullscreen Cooking Mode Overlay (Item 18) -->
+  <div id="cooking-mode" class="cooking-mode hidden" role="dialog" aria-modal="true" aria-label="מצב בישול צעד אחר צעד">
+    <div class="cm-header">
+      <div class="cm-title-wrap">
+        <span id="cm-recipe-title" class="cm-title"></span>
+        <span id="cm-step-counter" class="cm-counter"></span>
+      </div>
+      <div class="cm-header-btns">
+        <button type="button" id="cm-toggle-ing" class="btn btn-sm btn-light">🧾 כמויות ומצרכים</button>
+        <button type="button" id="cm-close" class="btn btn-sm btn-danger-ghost" aria-label="יציאה ממצב בישול">✕ סגור</button>
+      </div>
+    </div>
+    <div class="cm-progress"><div id="cm-progress-fill" class="cm-progress-fill"></div></div>
+    <div class="cm-body">
+      <div id="cm-step-content" class="cm-step-card"></div>
+      <aside id="cm-ing-drawer" class="cm-ing-drawer hidden" aria-label="כמויות ומצרכים במתכון"></aside>
+    </div>
+    <div class="cm-footer">
+      <button type="button" id="cm-prev" class="btn btn-outline btn-xl">→ השלב הקודם</button>
+      <button type="button" id="cm-next" class="btn btn-primary btn-xl">השלב הבא ←</button>
+    </div>
+  </div>
+
+  <!-- Add / Edit Recipe Modal (Item 19 & 20) -->
+  <div id="modal-recipe-editor" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+    <div class="modal-panel modal-lg">
+      <div class="modal-head">
+        <h2 id="editor-modal-title">הוספת מתכון חדש</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-recipe-editor" aria-label="סגור">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="privacy-callout">
+          <strong>איפה נשמר המתכון?</strong> מתכון חדש נשמר מיד <strong>במכשיר שלך בלבד</strong> (גם לאחר סגירה ופתיחה). לאחר השמירה תוכל לייצא אותו בקליק אחד לשילוב במהדורה הציבורית ב-GitHub לכל הקוראים.
+        </div>
+        <form id="recipe-editor-form" class="editor-form">
+          <input type="hidden" id="ed-id">
+          <div class="form-grid-2">
+            <label class="field">
+              <span>שם המתכון *</span>
+              <input type="text" id="ed-title" required placeholder="למשל: דג לברק בתנור של אילן">
+            </label>
+            <label class="field">
+              <span>מטבח ראשי</span>
+              <select id="ed-cuisine">
+                <option value="israeli">ישראלי וממטבחי העדות</option>
+                <option value="japanese">יפני</option>
+                <option value="chinese">סיני</option>
+                <option value="world">מטבחים בעולם</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>תיאור קצר</span>
+            <input type="text" id="ed-subtitle" placeholder="משפט קצר המתאר את המנה">
+          </label>
+          <div class="form-grid-4">
+            <label class="field">
+              <span>פרק ראשי</span>
+              <select id="ed-chapter"></select>
+            </label>
+            <label class="field">
+              <span>מנות</span>
+              <input type="number" id="ed-servings" min="1" max="50" value="4" required>
+            </label>
+            <label class="field">
+              <span>זמן הכנה (דק׳)</span>
+              <input type="number" id="ed-prep" min="0" max="600" value="15" required>
+            </label>
+            <label class="field">
+              <span>זמן בישול (דק׳)</span>
+              <input type="number" id="ed-cook" min="0" max="900" value="20" required>
+            </label>
+          </div>
+          <label class="field">
+            <span>ציוד נדרש</span>
+            <input type="text" id="ed-equipment" placeholder="למשל: מחבת 28 ס״מ, סיר 3 ליטר, תבנית תנור">
+          </label>
+          <label class="field">
+            <span>מצרכים (שורה לכל מצרך — כולל כמות ויחידה) *</span>
+            <textarea id="ed-ingredients" rows="5" required placeholder="500 גרם פילה סלמון&#10;2 כפות רוטב סויה&#10;3 גבעולי בצל ירוק קצוץ"></textarea>
+          </label>
+          <label class="field">
+            <span>שלבי הכנה (שורה לכל שלב) *</span>
+            <textarea id="ed-steps" rows="5" required placeholder="חותכים את הסלמון לקוביות ומייבשים היטב.&#10;מחממים מחבת על חום בינוני-גבוה וצורבים 2 דקות."></textarea>
+          </label>
+          <div class="form-grid-2">
+            <label class="field">
+              <span>תמונה למתכון (נשמרת מקומית וגם בגיבוי)</span>
+              <input type="file" id="ed-image-file" accept="image/*">
+              <div id="ed-image-preview-wrap" class="img-preview-wrap hidden">
+                <img id="ed-image-preview" alt="תצוגה מקדימה של תמונת המתכון">
+                <button type="button" id="btn-clear-ed-img" class="btn btn-sm btn-ghost">הסר תמונה</button>
+              </div>
+            </label>
+            <label class="field">
+              <span>קישור למקור או לסרטון (אופציונלי)</span>
+              <input type="url" id="ed-source-url" placeholder="https://...">
+              <span class="field-hint">שם מקור/יוצר (אופציונלי):</span>
+              <input type="text" id="ed-source-name" placeholder="המטבח של אילן">
+            </label>
+          </div>
+          <label class="field">
+            <span>טיפים או התאמות (אינדוקציה / תנור / אייר־פרייר)</span>
+            <textarea id="ed-tips" rows="2" placeholder="הערות שימושיות לבישול..."></textarea>
+          </label>
+
+          <div id="ed-preview-box" class="preview-box hidden"></div>
+
+          <div class="modal-foot">
+            <button type="button" id="btn-ed-preview" class="btn btn-outline">👁️ תצוגה מקדימה</button>
+            <div class="foot-right">
+              <button type="button" class="btn btn-ghost" data-close-modal="modal-recipe-editor">ביטול</button>
+              <button type="submit" class="btn btn-primary btn-lg">💾 שמור מתכון</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share & QR Modal (Items 15 & 21) -->
+  <div id="modal-share" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-panel modal-sm">
+      <div class="modal-head">
+        <h2 id="share-modal-title">שיתוף</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-share" aria-label="סגור">✕</button>
+      </div>
+      <div class="modal-body" id="share-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Glossary Popup Modal with Return to Step (Item 12) -->
+  <div id="modal-glossary" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="glossary-modal-title">
+    <div class="modal-panel modal-sm">
+      <div class="modal-head">
+        <h2 id="glossary-modal-title">מונח בישול</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-glossary" aria-label="סגור">✕</button>
+      </div>
+      <div class="modal-body" id="glossary-modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" id="btn-glossary-return" class="btn btn-primary">↩ חזרה לאותו שלב במתכון</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings / Backup / Public Publish / PWA Install Modal (Items 19, 20, 22) -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-panel modal-lg">
+      <div class="modal-head">
+        <h2 id="settings-modal-title">התקנה, גיבוי, שחזור ופרסום למהדורה הציבורית</h2>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-settings" aria-label="סגור">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-grid">
+          <!-- PWA Install -->
+          <section class="settings-card">
+            <h3>📲 התקנה כאפליקציה בטלפון</h3>
+            <p id="settings-offline-note" class="muted"></p>
+            <div class="install-steps">
+              <div>
+                <strong>באנדרואיד (Chrome):</strong>
+                <ol>
+                  <li>פתחו את האתר ב-Chrome ולחצו על כפתור ״התקן כאפליקציה״ (או על 3 הנקודות ⋮ למעלה).</li>
+                  <li>בחרו ״התקנת אפליקציה״ / ״הוסף למסך הבית״ ואשרו.</li>
+                </ol>
+              </div>
+              <div>
+                <strong>באייפון (Safari):</strong>
+                <ol>
+                  <li>פתחו את האתר בדפדפן <strong>Safari</strong> ולחצו על כפתור השיתוף (הריבוע עם החץ למעלה).</li>
+                  <li>גללו ובחרו ״הוספה למסך הבית״ (Add to Home Screen) ולחצו ״הוסף״.</li>
+                </ol>
+              </div>
+            </div>
+            <p class="small-note">לאחר טעינה מלאה הספר וכל 440 המתכונים והאיורים זמינים גם ללא אינטרנט. קישורים לסרטונים חיצוניים דורשים חיבור רשת.</p>
+          </section>
+
+          <!-- Local Backup & Restore -->
+          <section class="settings-card">
+            <h3>💾 גיבוי ושחזור (כולל תמונות אישיות)</h3>
+            <p>שמרו קובץ גיבוי מלא של המתכונים שהוספתם (כולל התמונות), המועדפים, ההערות, הדירוגים ורשימת הקניות.</p>
+            <div class="btn-row">
+              <button type="button" id="btn-export-backup" class="btn btn-primary">⬇ ייצוא גיבוי מלא (.json)</button>
+              <label class="btn btn-outline file-btn">
+                ⬆ ייבוא גיבוי
+                <input type="file" id="input-import-backup" accept="application/json,.json" hidden>
+              </label>
+            </div>
+            <div id="import-preview-panel" class="import-preview hidden"></div>
+          </section>
+
+          <!-- Public Edition Publishing (Item 20) -->
+          <section class="settings-card settings-card-wide">
+            <h3>🌍 הוספת מתכונים למהדורה הציבורית (לכל הקוראים)</h3>
+            <div class="two-col-compare">
+              <div class="compare-box">
+                <strong>נשמר רק במכשיר שלך (פרטי):</strong>
+                <ul>
+                  <li>מתכונים חדשים שהוספת דרך ״+ הוספת מתכון״</li>
+                  <li>מועדפים, הערות אישיות, דירוגים וסימון שלבים</li>
+                  <li>רשימת הקניות שלך</li>
+                </ul>
+              </div>
+              <div class="compare-box">
+                <strong>מופיע לכל הקוראים באתר הציבורי:</strong>
+                <ul>
+                  <li>440 מתכוני הבסיס, 61 הפרקים והמדריכים</li>
+                  <li>מתכונים מאושרים שאילן ייצא ושילב ב-<code>data/public-additions.json</code> במאגר GitHub</li>
+                </ul>
+              </div>
+            </div>
+            <p class="small-note">
+              <strong>אבטחה:</strong> קוד הדפדפן אינו מכיל מפתחות גישה או טוקנים ל-GitHub. כדי לפרסם מתכון אישי לכל הקוראים בלי לערוך HTML ידנית:
+            </p>
+            <ol class="publish-steps">
+              <li>פתחו את המתכון האישי שיצרתם ולחצו <strong>״ייצוא למהדורה הציבורית״</strong> (מייצא קובץ JSON נקי ללא הערות פרטיות).</li>
+              <li>במאגר <code>galsec1999/ilan-cookbook-antigravity</code> הריצו <code>node scripts/add-public-recipe.mjs &lt;file.json&gt;</code> או הוסיפו את האובייקט ל-<code>data/public-additions.json</code> דרך ממשק GitHub ובצעו Commit ל-<code>main</code>.</li>
+              <li>GitHub Pages יעדכן את האתר אוטומטית תוך דקה לכל הקוראים.</li>
+            </ol>
+            <div id="public-export-list" class="public-export-list"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-panel modal-xs">
+      <div class="modal-head">
+        <h2 id="confirm-title">אישור פעולה</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="confirm-cancel" class="btn btn-ghost">ביטול</button>
+        <button type="button" id="confirm-ok" class="btn btn-danger">אישור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div><strong>המטבח של אילן</strong> — מהדורה עצמאית בעברית · 440 מתכונים · 61 פרקים</div>
+      <div class="footer-links">
+        <a href="https://github.com/galsec1999/ilan-cookbook-antigravity" target="_blank" rel="noopener noreferrer">קוד המקור ב-GitHub</a>
+        <span>·</span>
+        <button type="button" class="link-btn" id="btn-footer-report">דוח שקיפות ומקורות</button>
+        <span>·</span>
+        <button type="button" class="link-btn" id="btn-footer-qr">QR לשיתוף הספר</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./qr.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
