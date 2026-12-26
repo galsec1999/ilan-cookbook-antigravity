@@ -1,4 +1,4 @@
-const SW_VERSION = 'ilan-cookbook-v3.0.0';
+const SW_VERSION = 'ilan-cookbook-v3.1.0';
 const CACHE_NAME = `ilan-cookbook-cache-${SW_VERSION}`;
 
 const CORE_ASSETS = [
